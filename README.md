@@ -139,7 +139,9 @@ subscription's weekly limit, so the skill tells the agent to state the expected 
 > files and launch headless Chrome with nobody watching. Run it only in a folder that contains nothing you would
 > not let it touch. Turn web tools off for confidential material, as in the command above.
 
-Details: [`references/free-mode.md`](references/free-mode.md).
+Details: [`references/free-mode.md`](references/free-mode.md). For local 27B–32B models over OpenAI-compatible
+endpoints (`dsh`, `hermes`, or custom `claude`), see [`references/local-models.md`](references/local-models.md)
+and `scripts/run_local_mode.sh`.
 
 ### Playing a deck
 
@@ -157,6 +159,7 @@ URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
 | `python3 scripts/cues_to_md.py scenes.js out.md` | Captions and notes extracted for proofreading |
 | `swift scripts/ocr.swift shot_*.png` | Text and positions read from screenshots (macOS) |
 | `bash scripts/run_free_mode.sh brief.md lane [model]` | One free-mode run; writes `lane.log`, `lane.err`, `lane.done` |
+| `bash scripts/run_local_mode.sh brief.md lane [dsh\|hermes\|claude]` | Local-model free-mode runner with fresh-session retries and external verify |
 
 The scripts rely on a small contract every deck must expose — `?scene`, `?beat`, `?seek`, `?auto` and
 `window.__deck`. It is spelled out in [`SKILL.md`](SKILL.md).

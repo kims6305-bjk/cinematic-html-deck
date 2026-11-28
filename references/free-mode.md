@@ -42,6 +42,9 @@ Do not write scene count, story, metaphors or technology into the brief.
 A skill instruction cannot change the model or reasoning effort of the conversation it runs in. Launch the deck
 build as a separate job and set model and effort on that job only.
 
+For running free mode against a local 27B–32B model (via `dsh`, `hermes`, or a custom endpoint), see
+`references/local-models.md` and `scripts/run_local_mode.sh`.
+
 ## Verifying a free-mode deck
 
 The deck wrote its own engine, so the URL contract may share names with the baseline but behave differently. Read
