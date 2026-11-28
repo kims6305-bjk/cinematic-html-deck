@@ -81,7 +81,7 @@ def main():
         sys.exit(f'FAIL: only {len(frames)} frames captured')
     # concat demuxer with real per-frame durations -> constant 30fps mp4
     lst = os.path.join(frames_dir, 'list.txt')
-    with open(lst, 'w') as f:
+    with open(lst, 'w', encoding='utf-8') as f:  # ffmpeg reads this list as UTF-8, also under a non-ASCII temp path
         for i, (ts, fn) in enumerate(frames):
             dur = (frames[i + 1][0] - ts) if i + 1 < len(frames) else 1 / 30
             f.write(f"file '{fn}'\nduration {max(dur, 0.001):.4f}\n")
