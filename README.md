@@ -30,7 +30,7 @@ both under control.
 | The deck shows figures that must not drift | Captures frames, reads them with OCR, compares numbers with the fact list in both directions | ✅ used (OCR script is macOS only) |
 | You need a video file | Records autoplay to mp4, 1600×900 at 30 fps | ✅ used on macOS |
 | The deck will be opened on a phone | Captures phone-sized frames; adds touch and rotate hints | ⚠️ screen size only, no real-device test |
-| Windows or Linux | Chrome lookup and paths are handled | ⚠️ not yet run there |
+| Windows or Linux | Chrome lookup and paths are handled | ⚠️ Windows 11: baseline deck rendered 12/12 and autoplay passed with `--gpu`; in software rendering the first scene ran about 6 s late. mp4 recording, free mode and Linux not run |
 
 Not a fit: editable PPTX, chart-first reports, or decks that people must edit by hand afterwards.
 
