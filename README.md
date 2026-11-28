@@ -34,6 +34,22 @@ both under control.
 
 Not a fit: editable PPTX, chart-first reports, or decks that people must edit by hand afterwards.
 
+## A free-mode sample
+
+![The 18 scenes of the free-mode sample deck](docs/images/voyager-scenes.png)
+
+*The last frame of each scene of [`examples/voyager/deck.html`](examples/voyager/deck.html), a Korean deck about the
+Voyager spacecraft. GitHub shows HTML as source, so download the file and open it in Chrome.*
+
+One free-mode run made it from the two inputs in the same folder: the fact list
+[`facts.md`](examples/voyager/facts.md), with figures from NASA's public mission pages, and the brief
+[`brief.md`](examples/voyager/brief.md), which is the template with its four blanks filled. Nobody edited the deck
+afterwards, so its flaws are still in it: in scene 2 the rings run behind the headline.
+
+![Two free-mode runs on the same fact list, one on macOS and one on Windows 11](docs/images/test-runs.png)
+
+The numbers in the picture come from `docs/test-runs.json`.
+
 ## Requirements
 
 - An agent that loads skills (Claude Code, Hermes, …)

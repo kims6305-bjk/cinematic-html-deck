@@ -1,0 +1,34 @@
+{
+  "note": "Two free-mode runs of the published brief (templates/free-mode-brief.md) on the same fact list, examples/voyager/facts.md. One run per platform.",
+  "runs": [
+    {
+      "platform": "macOS",
+      "brief": "before the legibility line",
+      "minutes": 91,
+      "turns": 210,
+      "scenes": 16,
+      "size_mb": 1.2,
+      "console_errors": 0,
+      "autoplay_s": 511.8,
+      "autoplay_planned_s": 508,
+      "seen": "Lines crossed text in 4 scenes"
+    },
+    {
+      "platform": "Windows 11",
+      "brief": "with the legibility line",
+      "minutes": 69,
+      "turns": 148,
+      "scenes": 18,
+      "size_mb": 2.2,
+      "console_errors": 0,
+      "autoplay_s": 430.0,
+      "autoplay_planned_s": 429,
+      "seen": "Rings run behind text in scene 2; two labels point at marks too small to see"
+    }
+  ],
+  "caveats": [
+    ["One run each", "Results differ from run to run. This is not a measurement of the legibility line or of the platforms."],
+    ["Use --gpu for heavy decks", "On Windows the autoplay check passed with --gpu and failed in software rendering."],
+    ["Not run", "mp4 recording on Windows, and anything on Linux. The sample in this repository is the Windows run."]
+  ]
+}
