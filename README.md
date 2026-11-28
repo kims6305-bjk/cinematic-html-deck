@@ -1,0 +1,169 @@
+# cinematic-html-deck
+
+**English** | [한국어](README.ko.md)
+
+![Overview: baseline mode and free mode, with the four verification scripts](docs/images/overview.png)
+
+An agent skill for Claude Code, Hermes and other agents that read a `SKILL.md`. It makes a presentation as **one
+HTML file of 3D scenes** — captions advance in beats, scenes change through shader transitions, and the result
+opens in Chrome or records to mp4. It installs nothing on your system beyond a folder; the scripts only read your
+deck and write screenshots or video.
+
+![The 12 scenes of the bundled baseline deck](docs/images/baseline-scenes.png)
+
+*The bundled baseline deck (`assets/baseline.html`). Its topic and numbers are a demonstration only.*
+
+## Why this exists
+
+Slide tools produce slides. Sometimes the material deserves something that plays like a short film: a dull
+opening slide that shatters, a curve that turns into a wall, a city that lights up as the number grows. A capable
+model can write that as code, but two things go wrong when you just ask for it: the result is uneven from scene to
+scene, and numbers quietly change on the way to the screen. This skill is the procedure and the checks that keep
+both under control.
+
+## When it is useful
+
+| Situation | What the skill does | Status |
+|---|---|---|
+| A talk or internal briefing that should hold attention | Builds 8–13 3D scenes on the bundled engine, each around one physical metaphor | ✅ used |
+| "Make it as good as you possibly can", with sound | Free mode: fixes the facts, leaves the rest to the model in one long run | ✅ used on two decks |
+| The deck shows figures that must not drift | Captures frames, reads them with OCR, compares numbers with the fact list in both directions | ✅ used (OCR script is macOS only) |
+| You need a video file | Records autoplay to mp4, 1600×900 at 30 fps | ✅ used on macOS |
+| The deck will be opened on a phone | Captures phone-sized frames; adds touch and rotate hints | ⚠️ screen size only, no real-device test |
+| Windows or Linux | Chrome lookup and paths are handled | ⚠️ not yet run there |
+
+Not a fit: editable PPTX, chart-first reports, or decks that people must edit by hand afterwards.
+
+## Requirements
+
+- An agent that loads skills (Claude Code, Hermes, …)
+- Chrome or Edge. If it is not found automatically, set the `CHROME` environment variable to the executable.
+- Python 3.9+ and `pip install pillow websocket-client`
+- ffmpeg, only for mp4 recording
+- macOS, only for `scripts/ocr.swift` (use any OCR elsewhere)
+- Free mode: the Claude Code CLI, logged in with your own account, and bash
+
+## Install
+
+Copy this folder to your agent's skill directory under the name `cinematic-html-deck`:
+
+```bash
+git clone https://github.com/kims6305-bjk/cinematic-html-deck.git
+cp -R cinematic-html-deck ~/.claude/skills/cinematic-html-deck          # Claude Code
+cp -R cinematic-html-deck ~/.hermes/skills/cinematic-html-deck          # Hermes
+```
+
+Check that it works:
+
+```bash
+cd ~/.claude/skills/cinematic-html-deck
+python3 scripts/deck_verify.py assets/baseline.html 12 --cinematic --out /tmp/shots
+# → ALL PASS (12/12)
+```
+
+## How to use it
+
+Ask your agent in plain language. The skill has two modes.
+
+### Baseline mode — the default
+
+> "Make a cinematic deck from this report. Ten scenes, for the Monday staff meeting."
+
+The agent will:
+
+1. Write the scene list first (caption / what happens on screen / note tag) and show it to you.
+2. Offer three cover and palette directions for you to choose from.
+3. Build scenes 1–2, compare the opening break with the baseline, and only then build the rest.
+4. Run the machine checks and polish the weakest scenes in rounds.
+5. Hand over the HTML, and an mp4 if you asked for one.
+
+It reuses the engine inside `assets/baseline.html` — renderer, shader transitions, camera parallax, speaker notes,
+overview, keys — and rewrites only the data and the scene builders.
+
+### Free mode — when you want the ceiling
+
+> "Free mode. Here is the material. Make the best deck you can, with sound."
+
+Baseline mode holds the model to an existing engine. Free mode does the opposite: **the facts are fixed and
+everything else is open.** The model decides the number of scenes, the story, the metaphors, the graphics, the
+transitions and the sound, writes its own engine, looks at its own frames, and refines — in one uninterrupted run
+at high reasoning effort.
+
+How it runs:
+
+1. **`facts.md`** — the agent rewrites your material as a list of facts by topic. Not captions: captions would
+   anchor an old scene structure. Caveats ("not final", "assumption") stay attached to their numbers.
+2. **`brief.md`** — a copy of [`templates/free-mode-brief.md`](templates/free-mode-brief.md). Only five things are
+   fixed in it: facts unchanged, one offline file, the URL hooks the checks need, taste you have already rejected,
+   and "stay in this folder, no web".
+3. **An isolated run folder** with `facts.md`, `brief.md`, `vendor/` and `fonts/` (copied from `assets/`). It must
+   be outside any project that has agent rules, or those rules leak into the run.
+4. **One run:**
+   ```bash
+   cd /path/to/run-folder
+   CLAUDE_EXTRA="--effort xhigh --disallowedTools WebSearch WebFetch" \
+     bash ~/.claude/skills/cinematic-html-deck/scripts/run_free_mode.sh brief.md lane
+   ```
+5. **Verification** — every scene renders, mid and end frames are captured, and every number on screen is compared
+   with `facts.md` in both directions (numbers that were invented, and facts that never appeared).
+
+What to expect, from the two runs made so far:
+
+| Fact list | Time | Turns | Result |
+|---|---|---|---|
+| about 4 KB | 52 min | 77 | 14 scenes, about 318 s of autoplay, synthesized sound |
+| about 16 KB | 91 min | 173 | 15 scenes |
+
+Both were accepted by their viewer. Two samples say little about other topics. A run uses a noticeable share of a
+subscription's weekly limit, so the skill tells the agent to state the expected cost and ask you first.
+
+> **Warning.** `run_free_mode.sh` starts the CLI with `--permission-mode bypassPermissions` so that it can write
+> files and launch headless Chrome with nobody watching. Run it only in a folder that contains nothing you would
+> not let it touch. Turn web tools off for confidential material, as in the command above.
+
+Details: [`references/free-mode.md`](references/free-mode.md).
+
+### Playing a deck
+
+Open the HTML in Chrome. `→`/`Space` next, `←` back, `N` speaker notes, `O` overview, `A` autoplay, `F` fullscreen.
+URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
+
+## Scripts
+
+| Command | What it checks or produces |
+|---|---|
+| `python3 scripts/deck_verify.py DECK.html N [--cinematic] [--start K] [--seek S] [--beat B] [--gpu] [--out DIR]` | One frame per scene; fails on blank frames, browser failures and console errors |
+| `python3 scripts/deck_autoplay.py DECK.html [--gpu]` | Plays `?auto=1` in real time; scenes in order, on time, stops at the end |
+| `python3 scripts/mobile_shots.py DECK.html OUT_DIR scene [scene …]` | Portrait 412×915 and landscape 915×412 frames |
+| `python3 scripts/deck_record.py DECK.html OUT.mp4 [--seconds 60] [--size 1600x900] [--gpu]` | mp4 of the autoplay (needs ffmpeg) |
+| `python3 scripts/cues_to_md.py scenes.js out.md` | Captions and notes extracted for proofreading |
+| `swift scripts/ocr.swift shot_*.png` | Text and positions read from screenshots (macOS) |
+| `bash scripts/run_free_mode.sh brief.md lane [model]` | One free-mode run; writes `lane.log`, `lane.err`, `lane.done` |
+
+The scripts rely on a small contract every deck must expose — `?scene`, `?beat`, `?seek`, `?auto` and
+`window.__deck`. It is spelled out in [`SKILL.md`](SKILL.md).
+
+## Limits
+
+- A passing machine check means the deck renders and the numbers match. It does not mean the deck looks good. Sound
+  cannot be checked by a model at all. Those verdicts stay with you.
+- Headless Chrome renders in software and is slow; timing-sensitive checks may need `--gpu` in a desktop session.
+- Scenes are composed for 16:9. In portrait on a phone, labels shrink or clip.
+- The bundled baseline loads three.js and fonts from a CDN. Decks you build for offline use inline the bundle in
+  `assets/vendor/` and embed fonts.
+- Free mode results vary from run to run, and the brief in this repository was reworded for publication and has
+  not been re-run in this exact wording.
+
+## For AI agents
+
+Read [`SKILL.md`](SKILL.md) first. It links to [`references/`](references/) for the build brief, storytelling
+rules, quality gates and free mode.
+
+## License and notice
+
+Copyright © 2026 kims6305-bjk. All rights reserved.
+
+You may install and use this skill, including for commercial work, and the decks you make with it are yours.
+**Redistribution, republication, resale, and collection or use for AI training are not permitted without prior
+written permission.** Full terms: [`LICENSE`](LICENSE). Third-party components (three.js, Pretendard,
+Noto Serif KR) keep their own licenses: [`NOTICE`](NOTICE).

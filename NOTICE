@@ -1,0 +1,9 @@
+Third-party components (each under its own license, not under LICENSE):
+
+- three.js r170 and its example modules (EffectComposer, RenderPass, UnrealBloomPass, OutputPass),
+  bundled in assets/vendor/three-deck-vendor.js — MIT License, Copyright (c) 2010-2024 three.js authors.
+  The license text is at the top of that file.
+- Pretendard (assets/fonts/Pretendard-*.otf) — SIL Open Font License 1.1, see assets/fonts/Pretendard-LICENSE.txt.
+- Noto Serif KR (assets/fonts/NotoSerifKR-wght.ttf) — SIL Open Font License 1.1, see assets/fonts/NotoSerifKR-OFL.txt.
+
+assets/baseline.html loads three.js and Google Fonts from public CDNs at run time.

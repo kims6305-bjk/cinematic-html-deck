@@ -1,0 +1,166 @@
+# cinematic-html-deck
+
+[English](README.md) | **한국어**
+
+![개요: 기준 모드와 자유 모드, 검증 스크립트 네 개](docs/images/overview.png)
+
+Claude Code, Hermes처럼 `SKILL.md`를 읽는 에이전트용 스킬입니다. 발표 자료를 **3D 장면으로 이루어진 HTML 파일
+하나**로 만듭니다. 자막이 단계별로 넘어가고, 장면은 셰이더 전환으로 바뀌며, 결과물은 Chrome에서 바로 열거나
+mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스크립트는 덱을 읽어 캡처와 영상만 만듭니다.
+
+![함께 들어 있는 기준 덱의 12장면](docs/images/baseline-scenes.png)
+
+*함께 들어 있는 기준 덱(`assets/baseline.html`)입니다. 주제와 숫자는 시연용입니다.*
+
+## 왜 만들었나
+
+슬라이드 도구는 슬라이드를 만듭니다. 그런데 어떤 자료는 짧은 영화처럼 보여 주고 싶을 때가 있습니다. 지루한 첫
+장이 깨지고, 곡선이 벽이 되고, 숫자가 커질수록 도시에 불이 켜지는 식으로요. 좋은 모델은 이걸 코드로 짤 수
+있지만 그냥 시키면 두 가지가 어긋납니다. 장면마다 완성도가 들쭉날쭉하고, 숫자가 화면으로 가는 길에 슬쩍
+바뀝니다. 이 스킬은 그 두 가지를 잡는 절차와 검사입니다.
+
+## 언제 유용한가
+
+| 이럴 때 | 스킬이 하는 일 | 상태 |
+|---|---|---|
+| 집중해서 보게 만들어야 하는 발표·사내 브리핑 | 들어 있는 엔진 위에 3D 장면 8~13장을 만들고 장면마다 물리 비유 하나를 둠 | ✅ 사용함 |
+| "할 수 있는 최고로", 소리까지 | 자유 모드: 사실만 고정하고 나머지는 모델에게 맡겨 길게 한 번 실행 | ✅ 덱 2건에 사용 |
+| 화면의 숫자가 원문과 달라지면 안 될 때 | 프레임을 캡처해 OCR로 읽고 사실 목록과 양방향 대조 | ✅ 사용함(OCR 스크립트는 macOS 전용) |
+| 영상 파일이 필요할 때 | 자동재생을 mp4로 녹화(1600×900, 30fps) | ✅ macOS에서 사용 |
+| 폰으로 열어 볼 덱 | 폰 크기 프레임 캡처, 터치·가로 회전 안내 추가 | ⚠️ 화면 크기만 흉내, 실기기 미확인 |
+| Windows·Linux | Chrome 탐색과 경로는 처리해 둠 | ⚠️ 아직 실행해 보지 않음 |
+
+맞지 않는 경우: 편집 가능한 PPTX, 차트 위주 보고서, 나중에 사람이 손으로 고쳐야 하는 덱.
+
+## 준비물
+
+- 스킬을 읽는 에이전트(Claude Code, Hermes 등)
+- Chrome 또는 Edge. 자동으로 못 찾으면 환경변수 `CHROME`에 실행 파일 경로를 넣습니다.
+- Python 3.9 이상과 `pip install pillow websocket-client`
+- ffmpeg(mp4 녹화할 때만)
+- macOS(`scripts/ocr.swift`에만 필요, 다른 OS는 다른 OCR 사용)
+- 자유 모드: 본인 계정으로 로그인한 Claude Code CLI와 bash
+
+## 설치
+
+이 폴더를 에이전트의 스킬 폴더에 `cinematic-html-deck`이라는 이름으로 복사합니다.
+
+```bash
+git clone https://github.com/kims6305-bjk/cinematic-html-deck.git
+cp -R cinematic-html-deck ~/.claude/skills/cinematic-html-deck          # Claude Code
+cp -R cinematic-html-deck ~/.hermes/skills/cinematic-html-deck          # Hermes
+```
+
+잘 되는지 확인:
+
+```bash
+cd ~/.claude/skills/cinematic-html-deck
+python3 scripts/deck_verify.py assets/baseline.html 12 --cinematic --out /tmp/shots
+# → ALL PASS (12/12)
+```
+
+## 사용법
+
+에이전트에게 평소 말로 요청하면 됩니다. 모드는 두 가지입니다.
+
+### 기준 모드 — 기본값
+
+> "이 보고서로 시네마틱 덱 만들어 줘. 10장, 월요일 회의용."
+
+에이전트가 하는 일:
+
+1. 장면 목록(자막 / 화면에서 일어나는 일 / 노트 태그)을 먼저 글로 써서 보여 줍니다.
+2. 표지와 색 방향 세 가지를 제시하고 고르게 합니다.
+3. 1·2장을 먼저 만들어 도입부가 깨지는 전환을 기준 덱과 비교한 뒤, 통과하면 나머지를 만듭니다.
+4. 기계 검사를 돌리고 약한 장면부터 라운드 단위로 다듬습니다.
+5. HTML을 전달하고, 요청했으면 mp4도 만듭니다.
+
+`assets/baseline.html` 안의 엔진(렌더러, 셰이더 전환, 카메라 패럴랙스, 발표자 노트, 오버뷰, 키 조작)을 그대로
+쓰고 데이터와 장면 코드만 새로 씁니다.
+
+### 자유 모드 — 최고치를 원할 때
+
+> "자유 모드로. 자료는 이거야. 소리까지 넣어서 최고로 만들어 줘."
+
+기준 모드는 모델을 기존 엔진에 묶어 둡니다. 자유 모드는 반대입니다. **사실만 고정하고 나머지는 전부 열어
+둡니다.** 장면 수, 이야기, 비유, 그래픽, 전환, 소리를 모델이 정하고, 엔진도 직접 짜고, 자기 프레임을 찍어 보며
+다듬습니다. 높은 추론 강도로 끊지 않고 한 번 실행합니다.
+
+실행 순서:
+
+1. **`facts.md`** — 에이전트가 자료를 주제별 사실 목록으로 다시 씁니다. 자막 문장이 아닙니다. 자막을 주면 예전
+   장면 구성이 닻이 됩니다. "미확정", "가정" 같은 유보 문구는 해당 숫자 옆에 붙여 둡니다.
+2. **`brief.md`** — [`templates/free-mode-brief.md`](templates/free-mode-brief.md)를 복사한 것. 고정하는 건 다섯
+   가지뿐입니다: 사실 불변, 오프라인 파일 하나, 검사에 필요한 URL 규약, 이미 거절한 취향, "이 폴더 안에서만,
+   웹 접근 금지".
+3. **격리된 실행 폴더** — `facts.md`, `brief.md`, `vendor/`, `fonts/`(`assets/`에서 복사)를 넣습니다. 에이전트
+   규칙이 있는 프로젝트 밖이어야 합니다. 안에 두면 그 규칙이 실행에 섞입니다.
+4. **한 번 실행:**
+   ```bash
+   cd /path/to/run-folder
+   CLAUDE_EXTRA="--effort xhigh --disallowedTools WebSearch WebFetch" \
+     bash ~/.claude/skills/cinematic-html-deck/scripts/run_free_mode.sh brief.md lane
+   ```
+5. **검증** — 전 장면이 렌더되는지 보고, 중간·끝 프레임을 찍어 화면의 모든 숫자를 `facts.md`와 양방향으로
+   대조합니다(없던 숫자가 생겼는지, 사실이 화면에 안 나왔는지).
+
+지금까지 돌린 두 번의 결과:
+
+| 사실 목록 | 시간 | 턴 | 결과 |
+|---|---|---|---|
+| 약 4 KB | 52분 | 77 | 14장면, 자동재생 약 318초, 합성 소리 |
+| 약 16 KB | 91분 | 173 | 15장면 |
+
+두 덱 모두 보는 사람이 채택했습니다. 표본이 두 건이라 다른 주제의 품질은 알 수 없습니다. 한 번 실행에 구독
+주간 한도가 눈에 띄게 줄어들므로, 스킬은 에이전트에게 예상 소모를 먼저 말하고 승인을 받게 합니다.
+
+> **경고.** `run_free_mode.sh`는 아무도 지켜보지 않아도 파일을 쓰고 헤드리스 Chrome을 띄울 수 있도록
+> `--permission-mode bypassPermissions`로 CLI를 실행합니다. 건드려도 되는 것만 들어 있는 폴더에서만 돌리세요.
+> 기밀 자료라면 위 명령처럼 웹 도구를 끕니다.
+
+자세한 내용: [`references/free-mode.md`](references/free-mode.md).
+
+### 덱 재생
+
+HTML을 Chrome에서 엽니다. `→`/`Space` 다음, `←` 이전, `N` 발표자 노트, `O` 오버뷰, `A` 자동재생, `F` 전체화면.
+URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니다.
+
+## 스크립트
+
+| 명령 | 검사하거나 만드는 것 |
+|---|---|
+| `python3 scripts/deck_verify.py DECK.html N [--cinematic] [--start K] [--seek S] [--beat B] [--gpu] [--out DIR]` | 장면당 프레임 하나. 빈 화면, 브라우저 실패, 콘솔 오류가 있으면 실패 |
+| `python3 scripts/deck_autoplay.py DECK.html [--gpu]` | `?auto=1`을 실시간으로 재생. 순서, 장면별 시간, 끝에서 멈추는지 확인 |
+| `python3 scripts/mobile_shots.py DECK.html OUT_DIR scene [scene …]` | 세로 412×915, 가로 915×412 프레임 |
+| `python3 scripts/deck_record.py DECK.html OUT.mp4 [--seconds 60] [--size 1600x900] [--gpu]` | 자동재생 mp4(ffmpeg 필요) |
+| `python3 scripts/cues_to_md.py scenes.js out.md` | 교정용으로 자막·노트 추출 |
+| `swift scripts/ocr.swift shot_*.png` | 캡처에서 글자와 위치 읽기(macOS) |
+| `bash scripts/run_free_mode.sh brief.md lane [model]` | 자유 모드 한 번 실행. `lane.log`, `lane.err`, `lane.done` 생성 |
+
+스크립트는 덱이 지켜야 하는 작은 규약(`?scene`, `?beat`, `?seek`, `?auto`, `window.__deck`)에 의존합니다.
+규약은 [`SKILL.md`](SKILL.md)에 적혀 있습니다.
+
+## 한계
+
+- 기계 검사 통과는 덱이 렌더되고 숫자가 맞는다는 뜻입니다. 보기 좋다는 뜻이 아닙니다. 소리는 모델이 아예
+  확인할 수 없습니다. 그 판정은 사람 몫입니다.
+- 헤드리스 Chrome은 소프트웨어 렌더라 느립니다. 시간에 민감한 검사는 데스크톱 세션에서 `--gpu`가 필요할 수 있습니다.
+- 장면은 16:9 기준입니다. 폰 세로 화면에서는 라벨이 작아지거나 잘립니다.
+- 들어 있는 기준 덱은 three.js와 글꼴을 CDN에서 불러옵니다. 오프라인용으로 만드는 덱은 `assets/vendor/`의
+  번들을 넣고 글꼴을 심습니다.
+- 자유 모드 결과는 실행마다 다릅니다. 이 레포의 지시문은 공개용으로 문장을 다시 썼고, 이 문장 그대로는 아직
+  다시 돌려 보지 않았습니다.
+
+## AI 에이전트용
+
+[`SKILL.md`](SKILL.md)를 먼저 읽습니다. 빌드 지시문, 서사 규칙, 품질 게이트, 자유 모드는
+[`references/`](references/)에 있습니다.
+
+## 라이선스와 고지
+
+Copyright © 2026 kims6305-bjk. All rights reserved.
+
+이 스킬은 설치해서 상업적 작업을 포함해 자유롭게 쓸 수 있고, 만든 덱은 만든 사람의 것입니다.
+**사전 서면 허락 없는 재배포·재게시·재판매, AI 학습용 수집과 이용은 금지합니다.** 전체 조건은
+[`LICENSE`](LICENSE)에 있습니다. 제3자 구성요소(three.js, Pretendard, Noto Serif KR)는 각자의 라이선스를
+따릅니다: [`NOTICE`](NOTICE).

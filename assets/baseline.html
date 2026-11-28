@@ -1,0 +1,656 @@
+<!doctype html>
+<!-- Copyright (c) 2026 kims6305-bjk. All rights reserved. See LICENSE: no redistribution or AI-training use without permission. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>THE EXPLOSION — a cinematic deck on the intelligence explosion</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f4f1ea;--mute:#9fb0c6;--bg:#05060a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font-family:'IBM Plex Mono',ui-monospace,monospace;cursor:default}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#scrim{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 72% 78% at 10% 100%,rgba(5,6,10,.9) 0%,rgba(5,6,10,.6) 40%,rgba(5,6,10,0) 75%)}
+
+/* ---------- the deliberately boring template deck ---------- */
+#slide{position:fixed;inset:0;z-index:5;display:none}
+#slide.show{display:block}
+.paper{position:absolute;inset:0;background:#fff;color:#1a1a1a;font-family:Arial,Helvetica,sans-serif}
+.paper .bar{position:absolute;left:0;right:0;top:0;height:11vh;background:#1f4e9c;border-bottom:1.2vh solid #e9b60b}
+.paper .logo{position:absolute;right:4vw;top:2.6vh;color:#fff;font-weight:700;font-size:3.2vh;letter-spacing:.04em}
+.paper .logo i{display:inline-block;width:3vh;height:3vh;background:#e9b60b;border-radius:50%;margin-right:1vh;vertical-align:-.4vh}
+.paper h1{position:absolute;left:6vw;top:17vh;margin:0;font-size:6.4vh;color:#1f4e9c;font-weight:700}
+.paper h2{position:absolute;left:6vw;top:27vh;margin:0;font-size:3vh;color:#555;font-weight:400}
+.paper ul{position:absolute;left:6vw;top:38vh;margin:0;padding-left:3.2vw;font-size:3.8vh;line-height:1.9;width:48vw}
+.paper .pie{position:absolute;right:8vw;top:38vh;width:34vh;height:34vh;border-radius:50%;background:conic-gradient(#1f4e9c 0 46%,#e9b60b 46% 71%,#8ab4f8 71% 88%,#c9c9c9 88%)}
+.paper .legend{position:absolute;right:8vw;top:75vh;font-size:2.2vh;color:#444;line-height:1.7}
+.paper .legend i{display:inline-block;width:2vh;height:2vh;margin-right:1vh;vertical-align:-.3vh}
+.paper .foot{position:absolute;left:6vw;right:6vw;bottom:3vh;font-size:2vh;color:#888;border-top:1px solid #ddd;padding-top:1.2vh;display:flex;justify-content:space-between}
+.paper .wait{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-size:22vh;color:#111;background:#fff;letter-spacing:-.02em}
+.paper.b2 .wait{display:flex}
+.paper.b2{animation:jitter .09s steps(2) infinite}
+.paper.pre{animation:preglitch .7s steps(4) infinite}
+.paper.pre .bar{transform:translateX(3px)}
+@keyframes preglitch{0%{transform:none;filter:none}25%{transform:translate(2px,0);filter:contrast(1.25) saturate(1.4)}50%{transform:none;filter:none}75%{transform:translate(-1px,1px) skewX(-.4deg);filter:contrast(.9)}100%{transform:none}}
+@keyframes jitter{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}100%{transform:translate(-2px,2px)}}
+#shards{position:fixed;inset:0;z-index:6;pointer-events:none}
+.shard{position:absolute;overflow:hidden;will-change:transform,opacity}
+.shardin{position:absolute}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none;padding:0 6vw 8vh;display:flex;flex-direction:column;justify-content:flex-end;opacity:1;transition:opacity .4s;background:linear-gradient(to bottom,rgba(5,6,10,.7) 0%,rgba(5,6,10,0) 20%),linear-gradient(to top,rgba(5,6,10,.82) 0%,rgba(5,6,10,.45) 30%,rgba(5,6,10,0) 58%)}
+#hud.hide{opacity:0}
+#kicker{position:absolute;top:8vh;left:6vw;font-size:clamp(12px,1.22vw,20px);letter-spacing:.13em;text-transform:uppercase;color:var(--mute);display:flex;gap:1.5em;right:6vw;flex-wrap:wrap}
+#kicker b{font-weight:500;color:var(--ink)}
+#head{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(34px,5.2vw,86px);line-height:1.04;max-width:64vw;margin:0 0 3.2vh;text-wrap:balance;text-shadow:0 2px 40px rgba(0,0,0,.7);letter-spacing:-.01em}
+#head.in{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
+.noanim #head.in,.noanim .paper.b2,.noanim .paper.pre{animation:none}
+.noanim .paper.pre{transform:translate(2px,0);filter:contrast(1.25) saturate(1.4)}
+@keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+#dots{display:flex;gap:8px}
+.dot{width:30px;height:2px;background:#303a4a;transition:background .4s}
+.dot.on{background:var(--ink)}
+#hint{position:fixed;left:6vw;bottom:2.4vh;z-index:3;font-size:11px;letter-spacing:.12em;color:#55627a;transition:opacity 1.5s}
+#hint.fade{opacity:0}
+
+/* ---------- notes ---------- */
+#notes{position:fixed;right:3vw;bottom:4vh;z-index:7;width:min(460px,42vw);background:rgba(8,10,16,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);padding:16px 18px 14px;font-size:13.5px;line-height:1.55;color:#d8dde6;display:none}
+#notes.show{display:block}
+#notes .nb{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#7f8ca3;margin-bottom:8px;display:flex;justify-content:space-between}
+.tag{display:inline-block;font-size:10.5px;letter-spacing:.1em;padding:2px 6px;border-radius:3px;margin-right:4px;vertical-align:1px;background:#3a4556;color:#dfe4ee}
+.tag.M{background:#1f6b45;color:#c8ffe0}.tag.T{background:#7a5a12;color:#ffe6a8}.tag.S{background:#6b2160;color:#ffd0f5}.tag.R{background:#20507a;color:#cfe6ff}
+#notes .legend{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);font-size:10.5px;color:#7f8ca3}
+
+/* ---------- overview ---------- */
+#ov{position:fixed;inset:0;z-index:8;background:rgba(5,6,10,.93);backdrop-filter:blur(8px);display:none;padding:7vh 6vw;grid-template-columns:repeat(4,1fr);gap:14px;align-content:center}
+#ov.show{display:grid}
+.card{border:1px solid rgba(255,255,255,.12);padding:16px 16px 14px;cursor:pointer;color:#dfe4ee;transition:border-color .2s,background .2s;min-height:120px}
+.card:hover{border-color:#fff}.card.cur{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
+.card small{font-size:10.5px;letter-spacing:.2em;color:#7f8ca3;text-transform:uppercase}
+.card b{display:block;font:400 clamp(18px,1.9vw,28px)/1.1 'Instrument Serif',serif;margin:8px 0 10px}
+.card em{font-style:normal;font-size:11px;color:#9fb0c6}
+#black{position:fixed;inset:0;z-index:9;background:#000;display:none}
+#black.show{display:block}
+#err{position:fixed;left:0;right:0;top:0;z-index:20;background:#7a1020;color:#fff;font-size:12px;padding:6px 10px;display:none;white-space:pre-wrap}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="scrim"></div>
+<div id="slide"><div class="paper" id="paper"></div></div>
+<div id="shards"></div>
+<div id="hud"><div id="kicker"></div><h1 id="head"></h1><div id="dots"></div></div>
+<div id="hint">→ / SPACE next · ← back · N notes · O overview · A autoplay · F fullscreen · B black</div>
+<div id="notes"></div>
+<div id="ov"></div>
+<div id="black"></div>
+<div id="err"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {Line2} from 'three/addons/lines/Line2.js';
+import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
+import {LineGeometry} from 'three/addons/lines/LineGeometry.js';
+import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+/* ======================================================================
+   CONTENT. Tags in notes: [MEASURED] [TREND] [SPECULATION] [REPORTED] [FRAMING] [ILLUSTRATIVE]
+   ====================================================================== */
+const DATA = [
+{ title:'Q4 Strategy Update', metaphor:'a template', tr:'shatter', dom:true, beats:[
+  { text:'Q4 Strategy Update', notes:'[FRAMING] This opens as the deck you have sat through a hundred times. That is the point. Nothing on this slide is real; ACME Corp does not exist.' },
+  { text:'AI adoption +23% QoQ', notes:'[ILLUSTRATIVE] The 23% and the pie chart are made up. The template brain treats AI as a line item growing a few percent a quarter. Every scene after this one argues that the frame itself is wrong — the thing being measured is not a line item, it is a curve that bends upward.' },
+  { text:'Wait.', notes:'[FRAMING] Break the frame. The transition is a physical shatter: the slide becomes 40 tiles and falls out of the way of the actual topic. From here on, each scene is one physical metaphor.' } ] },
+
+{ title:'The Curve', metaphor:'a ramp that becomes a wall', tr:'shatter', beats:[
+  { text:'Training compute for frontier models has grown roughly 4–5× per year since 2010.', dur:7, notes:'[MEASURED] Epoch AI, "Training compute of frontier AI models" dataset: ~4–5×/year growth 2010–2024 (AlexNet 2012 ≈ 5×10¹⁷ FLOP; GPT-3 2020 ≈ 3×10²³; GPT-4 2023 estimated ~2×10²⁵). The curve is a stylized illustration, not an exact plot of the dataset; the amber region extends beyond the observed period.' },
+  { text:'Extend the line to 2030 and you land four or five orders of magnitude above GPT-4.', dur:7, notes:'[TREND] Pure extrapolation: 4.5×/year for six years ≈ 8,000× ≈ 3.9 OOM. Say 3–5 OOM depending on the rate you assume. This is NOT a forecast — power, chips, capital, data and willingness all have to keep up. Aschenbrenner (Situational Awareness, 2024) argues it does; many disagree.' },
+  { text:'On a linear axis, every exponential looks like a wall.', dur:7, notes:'[FRAMING] Same numbers, linear axis. The felt sense of "nothing, nothing, nothing, everything" is a property of the axis, not of the process. Humans live on linear axes; that is why the explosion will feel sudden even though it is smooth in log space.' } ] },
+
+{ title:'Grains', metaphor:'sand becoming a dune', tr:'zoom', beats:[
+  { text:'A model is a trillion tiny numbers.', dur:6, notes:'[REPORTED] Frontier model parameter counts are not published; "trillion-scale" is widely reported for GPT-4-class mixture-of-experts models but unconfirmed. The 150,000 points on screen stand in for ~10¹² parameters — nine orders of magnitude fewer.' },
+  { text:'Pile enough grains and you get a dune. Shape emerges from quantity.', dur:7, notes:'[MEASURED, contested] Wei et al. 2022 "Emergent Abilities of Large Language Models" documents capabilities appearing abruptly with scale. Schaeffer et al. 2023 argue much of the abruptness is a metric artifact — smoother under continuous metrics. Both agree capability rises with scale.' },
+  { text:'Nobody designed the dune.', dur:7, notes:'[SPECULATION / interpretation] Capabilities arrive as side effects of scale, not as features someone specified. That is why forecasting what the next model can do is hard, and why safety evaluation is done after training rather than before.' } ] },
+
+{ title:'The Mirror', metaphor:'a hall of mirrors', tr:'wipe', beats:[
+  { text:'AI is already writing a large share of the code at the labs building AI.', dur:7, notes:'[REPORTED] Lab leadership statements through 2025 claim a majority of new code is AI-written or AI-assisted internally. Not independently measured; treat as a claim by interested parties. What is measurable: AI coding assistants are the dominant use of frontier models by token volume in public usage reports.' },
+  { text:'METR: the length of tasks AI can complete has doubled roughly every seven months.', dur:7, notes:'[MEASURED] METR, "Measuring AI Ability to Complete Long Tasks" (March 2025): the 50%-success task horizon doubled about every 7 months from 2019–2025, measured on software/research tasks. Caveats: narrow task distribution, 50% success not 99%, and the trend may be faster post-2024.' },
+  { text:'When the researcher is the thing being researched, the loop closes.', dur:7, notes:'[SPECULATION] Recursive self-improvement — I. J. Good, 1965: "the first ultraintelligent machine is the last invention man need ever make." Whether the loop runs in months or decades is THE open question. Compute, not ideas, may be the limiting reagent — which slows it. Automated research may still compress years into months.' } ] },
+
+{ title:'Compressed Time', metaphor:'a clock that runs away', tr:'glitch', beats:[
+  { text:'A century of progress in a decade.', dur:7, notes:'[SPECULATION / thought experiment] Dario Amodei, "Machines of Loving Grace" (Oct 2024): a "compressed 21st century" — 50–100 years of biological progress in 5–10 years. This is an argument, not a forecast with error bars.' },
+  { text:'Millions of instances, each thinking faster than any human.', dur:7, notes:'[ILLUSTRATIVE] A model generating ~100 tokens/s outputs text ~20× faster than a person reads (~250 words/min). Running "millions" of instances is a claim about inference capacity, bounded by chips and power (see Scene 8). Speed of thought ≠ speed of results.' },
+  { text:'The clock does not speed up for everything. Physics, biology and institutions keep their own time.', dur:7, notes:'[FRAMING] Bottlenecks: wet-lab experiments, clinical trials, construction, regulation, human adoption. An explosion in cognition is not an explosion in everything. The gap between what is known and what is built may become the defining tension of the 2030s.' } ] },
+
+{ title:'The Swarm', metaphor:'a population, not a mind', tr:'iris', beats:[
+  { text:'Not one superintelligence. A population.', dur:7, notes:'[SPECULATION] Amodei\'s phrase: "a country of geniuses in a datacenter." The single-godlike-AI picture is probably wrong; the likely shape is many instances of a few models, coordinated.' },
+  { text:'Copyable. Parallel. Never sleeps. Shares what it learns instantly.', dur:7, notes:'[FRAMING] These are facts about software, not speculation: weights can be copied, instances run in parallel, fine-tunes can be merged. The consequence — an organization with perfect knowledge transfer — is speculation about what those facts add up to.' },
+  { text:'Coordination at a scale no human organization has ever reached.', dur:7, notes:'[SPECULATION] Human institutions lose information at every handoff. A swarm of identical minds does not. Whether this produces a research lab, a company, or something with no precedent is unknown.' } ] },
+
+{ title:'Gravity Well', metaphor:'a dent in the fabric', tr:'pixel', beats:[
+  { text:'Capital is falling in.', dur:7, notes:'[REPORTED] "Stargate" announced January 2025 at "up to $500B over four years." Combined 2025 capex guidance from the four largest hyperscalers was reported in the $300B+ range (company earnings calls). Verify current figures before quoting — they move quarterly.' },
+  { text:'Talent, chips, energy, attention: everything bends toward the well.', dur:7, notes:'[FRAMING] Illustrative. Observable: AI researcher compensation, TSMC advanced-node allocation, utility interconnection queues, and media share of attention have all tilted toward AI since 2023. No single number is being claimed here.' },
+  { text:'A well deep enough becomes a horizon.', dur:7, notes:'[SPECULATION] At some depth the pull is self-reinforcing: the money funds the capability that attracts the money. Bubbles have this shape too. The difference between a bubble and a phase transition is only visible afterward.' } ] },
+
+{ title:'Gigawatts', metaphor:'a city lighting up', tr:'fade', beats:[
+  { text:'Data centres used about 415 TWh in 2024 — roughly 1.5% of world electricity.', dur:7, notes:'[MEASURED / estimate] IEA, "Energy and AI" (April 2025): ~415 TWh in 2024, ~1.5% of global electricity consumption. AI-specific servers are a fraction of that, growing fastest.' },
+  { text:'The IEA projects ~945 TWh by 2030. Single campuses are being planned at 1–5 GW.', dur:7, notes:'[TREND] IEA base case: ~945 TWh in 2030 (roughly Japan\'s current electricity use). Gigawatt-scale campus figures come from company and utility announcements (REPORTED). Projection, not measurement.' },
+  { text:'The binding constraint on the explosion may be copper and concrete.', dur:7, notes:'[SPECULATION] Turbines, transformers, transmission and permitting have multi-year lead times. If intelligence becomes cheap and electricity does not, the explosion is rationed by the grid. This is the strongest argument for a slower takeoff.' } ] },
+
+{ title:'Science at Speed', metaphor:'a library of folds', tr:'wipe', beats:[
+  { text:'AlphaFold predicted structures for ~200 million proteins — nearly every one known to science.', dur:7, notes:'[MEASURED] DeepMind & EMBL-EBI, July 2022: AlphaFold DB expanded to ~200M predicted structures. 2024 Nobel Prize in Chemistry to Hassabis, Jumper (AlphaFold) and Baker (protein design). Accuracy varies by protein; predictions, not experimental structures. The ribbons are illustrative folds, not measured or predicted protein coordinates.' },
+  { text:'Now imagine that for materials, drugs, mathematics, fusion.', dur:7, notes:'[SPECULATION] Early signals exist (GNoME materials candidates 2023, AI-assisted math proofs 2024–25), but none has yet had AlphaFold\'s field-wide effect. The claim is directional.' },
+  { text:'The bottleneck moves from ideas to experiments.', dur:7, notes:'[FRAMING] If hypotheses become nearly free, the expensive step is testing them in the physical world. Expect the value of automated labs, robotics and fast regulatory pathways to rise sharply.' } ] },
+
+{ title:'The Fork', metaphor:'branching paths of light', tr:'zoom', beats:[
+  { text:'The paths diverge here.', dur:7, notes:'[FRAMING] Three canonical risk axes, growing as three branches of one tree. The deck does not predict which branch; it argues the branch is chosen in the next few years, not the next fifty.' },
+  { text:'Alignment: does it want what we want? Control: can anyone steer it? Power: who holds it?', dur:8, notes:'[FRAMING] Green — alignment (goals). Red — misuse and loss of control (steering). Grey — concentration of power (ownership). Most serious disagreement among researchers is about relative weight, not whether these are the axes.' },
+  { text:'No branch is the default. Each is a choice someone makes — or fails to make.', dur:7, notes:'[SPECULATION / position] The author\'s view: inaction is itself a selection. Measurement cannot settle this; it is a values claim, flagged as such.' } ] },
+
+{ title:'The Horizon', metaphor:'an event horizon', tr:'iris', beats:[
+  { text:'Past a certain point prediction fails — not because nothing happens, but because too much does.', dur:7, notes:'[SPECULATION] Vernor Vinge, 1993: the "singularity" as a predictive horizon — a point beyond which models of the future stop working. The black hole is a metaphor for an epistemic limit, not a physical event.' },
+  { text:'Every number in this deck is a measurement from before the horizon.', dur:7, notes:'[FRAMING / honesty] All the measured figures here (compute growth, task horizons, TWh, protein counts) describe the run-up. None describe the other side. Extrapolations past the horizon are speculation by construction.' },
+  { text:'Which is exactly why the next few years matter more than the next fifty.', dur:7, notes:'[SPECULATION / position] Leverage is highest before a phase transition. Decisions about alignment research, governance, compute allocation and energy made in 2025–2030 set initial conditions for whatever follows.' } ] },
+
+{ title:'Now', metaphor:'quiet after the storm', tr:'fade', beats:[
+  { text:'The boring deck was asking the wrong question.', dur:7, notes:'[FRAMING] "How do we adopt AI?" assumes AI is a tool that stays the same size. Every scene argued the opposite.' },
+  { text:'Not "how do we adopt AI" — "what do we want to be true when the curve goes vertical?"', dur:8, notes:'[FRAMING] A better question for any steering committee. It is answerable today, with ordinary tools: what to build, what to measure, what to refuse.' },
+  { text:'Thank you.', dur:9, notes:'Built as a single HTML file: three.js scenes, shader transitions, speaker notes. Press O for the overview, N for notes, A to let it play itself. Every number carries a tag: MEASURED, TREND, REPORTED, SPECULATION. Where a figure was uncertain it is marked illustrative rather than invented.' } ] }
+];
+
+/* ======================================================================
+   SMALL HELPERS
+   ====================================================================== */
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ease=x=>x*x*(3-2*x);
+let seed=7; const srand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+const C=(h)=>new THREE.Color(h);
+
+/* ======================================================================
+   SCENES — each returns {scene, cam, update(S)} with S={dt,t,beat,bp,ts,k,aspect}
+   k = smoothed beat index (continuous), bp = seconds in current beat, ts = seconds in scene
+   Rule: every promised transformation is driven by ts over 0→6s (tw), beats only add on top.
+   TEXT_NDC = headline exclusion rect in NDC (bottom-left); builders keep hero objects out of it.
+   ====================================================================== */
+const TEXT_NDC={x0:-1,x1:0.45,y0:-1,y1:-0.05};
+const tw=(S,a,b)=>ease(clamp((S.ts-a)/(b-a),0,1));
+function glowTex(){ const cv=document.createElement('canvas'); cv.width=cv.height=128; const g=cv.getContext('2d'); const gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.25,'rgba(255,240,210,0.6)'); gr.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=gr; g.fillRect(0,0,128,128); return new THREE.CanvasTexture(cv); }
+
+function sceneCurve(){
+  const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x05060a,0.012);
+  const cam=new THREE.PerspectiveCamera(42,1,0.1,300);
+  const grid=new THREE.GridHelper(140,70,0x16222f,0x0a1016); grid.position.y=-0.02; scene.add(grid);
+  const N=240, pts=new Float32Array(N*3), cols=new Float32Array(N*3);
+  const lgeo=new LineGeometry(); lgeo.setPositions(pts); lgeo.setColors(cols);
+  const lmat=new LineMaterial({vertexColors:true,linewidth:3}); lmat.resolution.set(W,H);
+  const line=new Line2(lgeo,lmat); line.frustumCulled=false; scene.add(line);
+  const logAt=y=>17.7+0.68*(y-2012);             // illustrative log10 FLOP line
+  const X=y=>(y-2010)*1.15;                       // 2010..2030 → x 0..23
+  const WALL=28;                                  // illustrative shape, not a calibrated axis
+  const yOf=(lg,m)=>{ const yLog=(lg-17)*0.9; const yLin=Math.pow(10,(lg-logAt(2030))*0.36)*WALL; return yLog+(yLin-yLog)*m; };
+  const dots=new THREE.InstancedMesh(new THREE.SphereGeometry(0.17,12,12),new THREE.MeshBasicMaterial({color:0xcff8ff}),15); scene.add(dots);
+  const years=[]; for(let y=2010;y<=2024;y++) years.push({y,j:(srand()-.5)*0.9});
+  const d=new THREE.Object3D(); const cyan=C(0x7fe7ff), amber=C(0xffb14a);
+  const tickGeo=new THREE.BufferGeometry(); const tp=[]; for(let y=2010;y<=2030;y+=2){tp.push(X(y),0,0,X(y),0.35,0);} tickGeo.setAttribute('position',new THREE.Float32BufferAttribute(tp,3));
+  scene.add(new THREE.LineSegments(tickGeo,new THREE.LineBasicMaterial({color:0x3a4a60})));
+  const arrP=lgeo.attributes.instanceStart.data, arrC=lgeo.attributes.instanceColorStart.data;
+  return {scene,cam,update(S){
+    const m=Math.max(tw(S,1.2,6),ease(clamp(S.k-1,0,1)));          // ramp → wall over 1.2–6s
+    const reveal=0.8+0.2*clamp(S.ts/2.2,0,1);
+    for(let i=0;i<N;i++){ const yr=2010+20*i/(N-1), lg=logAt(yr); pts[i*3]=X(yr); pts[i*3+1]=yOf(lg,m); pts[i*3+2]=0;
+      const c=yr<2024.5?cyan:amber; const b=1+1.3*m*clamp((yr-2023)/7,0,1); cols[i*3]=c.r*b; cols[i*3+1]=c.g*b; cols[i*3+2]=c.b*b; }
+    for(let i=0;i<N-1;i++){ for(let q=0;q<6;q++){ arrP.array[i*6+q]=pts[i*3+q]; arrC.array[i*6+q]=cols[i*3+q]; } }
+    arrP.needsUpdate=true; arrC.needsUpdate=true; lgeo.instanceCount=Math.max(1,Math.floor((N-1)*reveal));
+    const nd=Math.floor(15*reveal); dots.count=nd;
+    for(let i=0;i<nd;i++){ const {y,j}=years[i]; d.position.set(X(y),yOf(logAt(y)+j*0.4,m),0); d.updateMatrix(); dots.setMatrixAt(i,d.matrix); }
+    dots.instanceMatrix.needsUpdate=true; lmat.resolution.set(W,H);
+    const t=S.t; const cx=-5+Math.sin(t*.12)*.5, cy=3+Math.sin(t*.1)*.3;
+    cam.position.set(cx+3*m,cy+2*m,33+9*m); cam.lookAt(11+3*m,1+10*m,0);   // camera tilts up as the wall rises
+  }};
+}
+
+function sceneSand(){
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(50,1,0.1,100);
+  const N=SOFT?30000:150000; const a=new Float32Array(N*3), b=new Float32Array(N*3), nb=new Float32Array(N*3), c=new Float32Array(N*3);
+  // barchan-ish dune: sinuous ridge, gentle windward side (+z), steep slip face (-z)
+  const dune=(x,z)=>{ const ridge=1.1*Math.sin(x*0.33)+0.5*Math.cos(x*0.9); const dz=z-ridge; const w=dz<0?1.6:6.5; const env=Math.exp(-x*x/55);
+    return 4.6*Math.exp(-dz*dz/(2*w))*env+0.1*Math.sin(x*3.1+z*2.3)*env; };
+  const e=0.05, n=new THREE.Vector3();
+  for(let i=0;i<N;i++){
+    a[i*3]=rnd(-11,11); a[i*3+1]=rnd(-5,5); a[i*3+2]=rnd(-9,9);
+    const x=rnd(-12,12), z=rnd(-7,9); const h=dune(x,z);
+    b[i*3]=x; b[i*3+1]=h-2.4+Math.random()*0.05; b[i*3+2]=z;
+    n.set(-(dune(x+e,z)-h)/e,1,-(dune(x,z+e)-h)/e).normalize(); nb[i*3]=n.x; nb[i*3+1]=n.y; nb[i*3+2]=n.z;
+    const u=Math.random()*6.283, p=2,q=3; const rr=2+Math.cos(q*u); const s=1.55, j=0.28;
+    c[i*3]=(rr*Math.cos(p*u))*s+rnd(-j,j); c[i*3+1]=(Math.sin(q*u))*s*1.4+rnd(-j,j); c[i*3+2]=(rr*Math.sin(p*u))*s+rnd(-j,j);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(a,3));
+  geo.setAttribute('pB',new THREE.BufferAttribute(b,3));
+  geo.setAttribute('nB',new THREE.BufferAttribute(nb,3));
+  geo.setAttribute('pC',new THREE.BufferAttribute(c,3));
+  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+    uniforms:{m1:{value:0},m2:{value:0},t:{value:0},pr:{value:1}},
+    vertexShader:`attribute vec3 pB; attribute vec3 nB; attribute vec3 pC; uniform float m1,m2,t,pr; varying float vH; varying float vL; varying float vRim;
+      void main(){ vec3 p=mix(mix(position,pB,m1),pC,m2); p.y+=sin(t*.7+p.x*1.3+p.z)*0.06*(1.0-m1);
+      vec3 L=normalize(vec3(-0.9,0.35,-0.5)); vec3 nn=mix(vec3(0.0,1.0,0.0),nB,m1);
+      vL=mix(0.6,max(0.0,dot(nn,L)),m1); vRim=pow(max(0.0,dot(nn,L)),6.0)*m1;
+      vH=p.y; vec4 mv=modelViewMatrix*vec4(p,1.0); gl_PointSize=clamp(pr*30.0/-mv.z,1.0,5.0); gl_Position=projectionMatrix*mv; }`,
+    fragmentShader:`uniform float m2; varying float vH; varying float vL; varying float vRim; void main(){ float d=length(gl_PointCoord-0.5); if(d>0.5) discard;
+      float al=(0.5-d)*2.0; vec3 sand=vec3(0.86,0.66,0.42)*(0.18+0.95*vL)+vec3(1.0,0.75,0.5)*vRim*0.9; vec3 mind=vec3(0.45,0.85,1.0);
+      gl_FragColor=vec4(mix(sand,mind,m2),al*0.8); }`});
+  scene.add(new THREE.Points(geo,mat));
+  return {scene,cam,update(S){
+    mat.uniforms.m1.value=Math.max(tw(S,0.4,5.6),ease(clamp(S.k,0,1))); mat.uniforms.m2.value=ease(clamp(S.k-1,0,1)); mat.uniforms.t.value=S.t;
+    mat.uniforms.pr.value=renderer.getPixelRatio();
+    const t=S.t*0.1+0.6; const r=15-2*clamp(S.k,0,2);
+    cam.position.set(Math.cos(t)*r,1.6+Math.sin(t*.7)*0.6,Math.sin(t)*r); cam.lookAt(0,-1.9,0);   // low angle → ridge silhouette, dune sits in the upper half
+  }};
+}
+
+function sceneMirror(){
+  const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x05060a,0.045);
+  const cam=new THREE.PerspectiveCamera(70,1,0.1,120); cam.position.set(0,0,0);
+  const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture; pm.dispose();
+  const sh=new THREE.Shape(); sh.moveTo(-1,-1); sh.lineTo(1,-1); sh.lineTo(1,1); sh.lineTo(-1,1); sh.closePath();
+  const hole=new THREE.Path(); hole.moveTo(-.95,-.95); hole.lineTo(.95,-.95); hole.lineTo(.95,.95); hole.lineTo(-.95,.95); hole.closePath(); sh.holes.push(hole);
+  const NF=70, STEP=1.4;
+  const frames=new THREE.InstancedMesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),NF); scene.add(frames);
+  const panelM=new THREE.MeshStandardMaterial({color:0x9fb3c8,metalness:1,roughness:0.12,envMapIntensity:0.9,side:THREE.DoubleSide});
+  const pL=new THREE.Mesh(new THREE.PlaneGeometry(90,7),panelM); pL.position.set(-3.4,0,-40); pL.rotation.y=Math.PI/2; scene.add(pL);
+  const pR=pL.clone(); pR.position.x=3.4; pR.rotation.y=-Math.PI/2; scene.add(pR);
+  const sph=new THREE.SphereGeometry(0.95,48,32);
+  const NC=12; const cores=[]; for(let i=0;i<NC;i++){ const m=new THREE.Mesh(sph,new THREE.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:0.05,envMapIntensity:1.3,transparent:true,opacity:0})); scene.add(m); cores.push(m); }
+  const d=new THREE.Object3D(); const col=new THREE.Color();
+  return {scene,cam,update(S){
+    const speed=3+8*ease(clamp(S.k-1,0,1)); const twist=0.04+0.06*clamp(S.k,0,1);
+    const L=NF*STEP; const off=(S.t*speed)%L;
+    for(let i=0;i<NF;i++){ let z=-(i*STEP)+off; if(z>1.5) z-=L; const depth=-z;
+      d.position.set(Math.sin(depth*0.08+S.t*.3)*0.2,Math.cos(depth*0.06)*0.2,z); d.rotation.set(0,0,depth*twist+S.t*0.12); d.scale.setScalar(3.4); d.updateMatrix(); frames.setMatrixAt(i,d.matrix);
+      col.setHSL((0.55+depth*0.004+S.k*0.1)%1,0.7,0.07+0.07*Math.sin(depth*0.3-S.t*2)); frames.setColorAt(i,col); }
+    frames.instanceMatrix.needsUpdate=true; frames.instanceColor.needsUpdate=true;
+    const count=1+11*Math.max(tw(S,0.4,5.6),clamp(S.k-0.5,0,1));            // reflected copies recede one by one
+    for(let i=0;i<NC;i++){ const m=cores[i]; m.material.opacity=clamp(count-i,0,1)*0.98;
+      m.position.set((i%2?1:-1)*0.55*Math.min(i,1)+Math.sin(S.t*0.5+i)*0.1,0.15+Math.sin(S.t*0.4+i*0.7)*0.15,-3.6-i*2.6); m.rotation.y=S.t*(0.4+i*0.05); m.scale.setScalar(1+i*0.14); }
+    cam.rotation.z=Math.sin(S.t*.2)*0.08; cam.rotation.y=0.12;                  // nudge the tunnel to the right of the headline
+  }};
+}
+
+function sceneClock(){
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(45,1,0.1,100);
+  const root=new THREE.Group(); root.position.set(5.2,2.3,0); root.scale.setScalar(0.82); scene.add(root);   // clock sits upper-right, clear of the headline
+  const cols=[0x7fe7ff,0xffb14a,0xff5c6c]; const radii=[2.6,3.9,5.2]; const TR=7; const hands=[];
+  radii.forEach((r,i)=>{ root.add(new THREE.Mesh(new THREE.TorusGeometry(r,0.025,8,160),new THREE.MeshBasicMaterial({color:cols[i],transparent:true,opacity:.5})));
+    const trail=[]; for(let j=0;j<TR;j++){ const g=new THREE.Group(); const op=j===0?1:0.5*(1-j/TR);
+      const h=new THREE.Mesh(new THREE.BoxGeometry(0.07,r,0.07),new THREE.MeshBasicMaterial({color:cols[i],transparent:true,opacity:op})); h.position.y=r/2; g.add(h);
+      const tip=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,10),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:op})); tip.position.y=r; g.add(tip); g.position.z=-0.01*j; root.add(g); trail.push(g); }
+    hands.push(trail); });
+  const ticks=new THREE.InstancedMesh(new THREE.BoxGeometry(0.04,0.3,0.04),new THREE.MeshBasicMaterial({color:0x5a6a85}),72); root.add(ticks);
+  const d=new THREE.Object3D(); for(let i=0;i<72;i++){ const a=i/72*6.283; d.position.set(Math.cos(a)*5.75,Math.sin(a)*5.75,0); d.rotation.z=a-1.5708; d.scale.y=i%6===0?2:1; d.updateMatrix(); ticks.setMatrixAt(i,d.matrix); }
+  // year counter (canvas text) in the dial centre
+  const cv=document.createElement('canvas'); cv.width=512; cv.height=160; const g2=cv.getContext('2d'); const tex=new THREE.CanvasTexture(cv); let shown=-1;
+  const drawYear=y=>{ g2.clearRect(0,0,512,160); g2.fillStyle='#fff'; g2.font='500 120px "IBM Plex Mono", monospace'; g2.textAlign='center'; g2.textBaseline='middle'; g2.fillText(String(y),256,84); tex.needsUpdate=true; shown=y; };
+  const yearM=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.125),new THREE.MeshBasicMaterial({map:tex,transparent:true})); yearM.position.set(0,-0.9,0.1); root.add(yearM);
+  const NP=4000; const pp=new Float32Array(NP*3); const ang=new Float32Array(NP), rad=new Float32Array(NP), spd=new Float32Array(NP);
+  for(let i=0;i<NP;i++){ ang[i]=Math.random()*6.283; rad[i]=rnd(6.2,9.5); spd[i]=rnd(0.4,1.2); }
+  const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  root.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0xaac6ff,size:0.045,transparent:true,opacity:.75,sizeAttenuation:true})));
+  const mult=[1,1/6,1/36];
+  return {scene,cam,update(S){
+    const ts=S.ts+0.001; const kk=1+3*clamp(S.k,0,2);
+    const spin=(0.6*ts+0.09*ts*ts*ts)*kk;                 // angle integral: speed grows as ts²
+    const w=(0.6+0.27*ts*ts)*kk;                            // current angular speed → trail spacing
+    hands.forEach((trail,i)=>{ trail.forEach((g,j)=>{ g.rotation.z=-(spin*mult[i])+j*Math.min(w*mult[i]*0.035,0.25); }); });
+    const u=clamp(ts/6,0,1); const yr=Math.min(2030,Math.floor(1900+130*u*u)); if(yr!==shown) drawYear(yr);
+    for(let i=0;i<NP;i++){ ang[i]+=S.dt*spd[i]*(0.15+0.35*w/12)/rad[i]*3; pp[i*3]=Math.cos(ang[i])*rad[i]; pp[i*3+1]=Math.sin(ang[i])*rad[i]; pp[i*3+2]=Math.sin(ang[i]*3+i)*0.4; }
+    pg.attributes.position.needsUpdate=true;
+    const t=S.t; cam.position.set(Math.sin(t*.1)*0.8,Math.cos(t*.13)*0.5,18); cam.lookAt(0,0,0);
+  }};
+}
+
+function sceneSwarm(){
+  const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x05060a,0.035);
+  const cam=new THREE.PerspectiveCamera(50,1,0.1,100);
+  const N=1400; const mesh=new THREE.InstancedMesh(new THREE.ConeGeometry(0.07,0.3,5),new THREE.MeshBasicMaterial(),N); scene.add(mesh);
+  const P=new Float32Array(N*3), V=new Float32Array(N*3), grp=new Uint8Array(N);
+  for(let i=0;i<N;i++){ P[i*3]=rnd(-3,3)+4;P[i*3+1]=rnd(-2,2)+3;P[i*3+2]=rnd(-3,3); V[i*3]=rnd(-1,1);V[i*3+1]=rnd(-1,1);V[i*3+2]=rnd(-1,1); grp[i]=i%3; }
+  const d=new THREE.Object3D(), UP=new THREE.Vector3(0,1,0), dir=new THREE.Vector3(), col=new THREE.Color(), pr=new THREE.Vector3(), R=new THREE.Vector3(), U=new THREE.Vector3(), F=new THREE.Vector3();
+  const gc=[C(0x7fe7ff),C(0xffb14a),C(0xff7bd5)];
+  const targets=[new THREE.Vector3(-4,4,0),new THREE.Vector3(8,-1,2),new THREE.Vector3(2,1,-7)];
+  return {scene,cam,update(S){
+    const t=S.t*0.1; cam.position.set(Math.sin(t)*16,4+Math.sin(t*.6)*2,Math.cos(t)*16); cam.lookAt(0,0,0); cam.updateMatrixWorld(); cam.matrixWorld.extractBasis(R,U,F);
+    const count=Math.floor(N*(0.35+0.65*clamp(S.ts/4+S.k,0,1))); mesh.count=count;
+    const split=clamp(S.k-1,0,1), dt=Math.min(S.dt,0.033);
+    // murmuration: a wandering attractor + alignment with the flock mean velocity
+    const ax0=Math.sin(S.t*0.45)*5+3, ay0=2.5+Math.sin(S.t*0.33)*2, az0=Math.cos(S.t*0.4)*5;
+    let mvx=0,mvy=0,mvz=0; for(let i=0;i<count;i++){ mvx+=V[i*3];mvy+=V[i*3+1];mvz+=V[i*3+2]; } mvx/=count;mvy/=count;mvz/=count;
+    for(let i=0;i<count;i++){
+      let cx=0,cy=0,cz=0, sx=0,sy=0,sz=0;
+      for(let s=0;s<6;s++){ const j=(i*7+s*131+(S.t*60|0))%count; if(j===i) continue;
+        const dx=P[j*3]-P[i*3], dy=P[j*3+1]-P[i*3+1], dz=P[j*3+2]-P[i*3+2]; const dd=dx*dx+dy*dy+dz*dz+1e-4;
+        cx+=dx;cy+=dy;cz+=dz; if(dd<0.5){sx-=dx/dd;sy-=dy/dd;sz-=dz/dd;} }
+      const tg=targets[grp[i]]; const tx=ax0*(1-split)+tg.x*split, ty=ay0*(1-split)+tg.y*split, tz=az0*(1-split)+tg.z*split;
+      const px=P[i*3],py=P[i*3+1],pz=P[i*3+2];
+      V[i*3]+=(cx*0.05+(mvx-V[i*3])*0.5+sx*0.08+(tx-px)*0.07)*dt*6;
+      V[i*3+1]+=(cy*0.05+(mvy-V[i*3+1])*0.5+sy*0.08+(ty-py)*0.07)*dt*6;
+      V[i*3+2]+=(cz*0.05+(mvz-V[i*3+2])*0.5+sz*0.08+(tz-pz)*0.07)*dt*6;
+      // hard exclusion: steer out of the headline rect (screen space)
+      pr.set(px,py,pz).project(cam); if(pr.z<1&&pr.x<TEXT_NDC.x1&&pr.y<TEXT_NDC.y1){ const fy=(TEXT_NDC.y1-pr.y+0.15)*14, fx=(TEXT_NDC.x1-pr.x+0.1)*6;
+        V[i*3]+=(U.x*fy+R.x*fx)*dt; V[i*3+1]+=(U.y*fy+R.y*fx)*dt; V[i*3+2]+=(U.z*fy+R.z*fx)*dt; P[i*3]+=U.x*dt*2; P[i*3+1]+=U.y*dt*2; P[i*3+2]+=U.z*dt*2; }
+      const sp=Math.hypot(V[i*3],V[i*3+1],V[i*3+2])||1; const mx=2.6+1.2*clamp(S.k,0,1); const f=sp>mx?mx/sp:(sp<1.0?1.0/sp:1);
+      V[i*3]*=f;V[i*3+1]*=f;V[i*3+2]*=f;
+      P[i*3]+=V[i*3]*dt;P[i*3+1]+=V[i*3+1]*dt;P[i*3+2]+=V[i*3+2]*dt;
+      d.position.set(P[i*3],P[i*3+1],P[i*3+2]); dir.set(V[i*3],V[i*3+1],V[i*3+2]).normalize(); d.quaternion.setFromUnitVectors(UP,dir); d.updateMatrix(); mesh.setMatrixAt(i,d.matrix);
+      col.copy(gc[grp[i]]).lerp(gc[0],1-split); mesh.setColorAt(i,col);
+    }
+    mesh.instanceMatrix.needsUpdate=true; mesh.instanceColor.needsUpdate=true;
+  }};
+}
+
+function sceneWell(){
+  const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x05060a,0.03);
+  const cam=new THREE.PerspectiveCamera(45,1,0.1,120);
+  const geo=new THREE.PlaneGeometry(44,44,96,96);
+  const mat=new THREE.ShaderMaterial({wireframe:true,transparent:true,uniforms:{depth:{value:1},t:{value:0}},
+    vertexShader:`uniform float depth,t; varying float vD; varying float vR; void main(){ vec3 p=position; float r=length(p.xy); vR=r;
+      float w=exp(-r*r/(2.0*16.0))*depth + depth*0.9/(1.0+r*r*0.35); p.z-=w; p.z+=sin(p.x*0.6+t)*cos(p.y*0.5+t*0.7)*0.08; vD=clamp(w/(depth+0.001),0.0,1.0);
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }`,
+    fragmentShader:`varying float vD; varying float vR; void main(){ vec3 c=mix(vec3(0.17,0.24,0.36),vec3(1.0,0.65,0.25),pow(vD,1.6)); float edge=1.0-smoothstep(12.0,22.0,vR); gl_FragColor=vec4(c,(0.35+0.65*vD)*edge); }`});
+  const plane=new THREE.Mesh(geo,mat); plane.rotation.x=-Math.PI/2; scene.add(plane);
+  const surf=(r,depth)=>Math.exp(-r*r/32)*depth+depth*0.9/(1+r*r*0.35);
+  const NP=2500; const pp=new Float32Array(NP*3), ang=new Float32Array(NP), rad=new Float32Array(NP);
+  for(let i=0;i<NP;i++){ ang[i]=Math.random()*6.283; rad[i]=rnd(1,22); }
+  const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  scene.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0xffe2b0,size:0.09,transparent:true,opacity:.8})));
+  // coins: tokens of capital spiralling in and vanishing at the centre
+  const NC=320; const coins=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.24,0.24,0.05,14),new THREE.MeshBasicMaterial({color:0xffffff}),NC); scene.add(coins);
+  const ca=new Float32Array(NC), cr=new Float32Array(NC), cs=new Float32Array(NC); for(let i=0;i<NC;i++){ ca[i]=Math.random()*6.283; cr[i]=rnd(1.5,24); cs[i]=rnd(0.6,1.6); }
+  const d=new THREE.Object3D(), col=new THREE.Color(), gold=C(0xffc864), white=C(0xfff8ee);
+  return {scene,cam,update(S){
+    const depth=1.5+6.5*Math.max(tw(S,0.3,6),ease(clamp(S.k/2,0,1))); mat.uniforms.depth.value=depth; mat.uniforms.t.value=S.t;
+    const pull=1.2+2.5*clamp(S.k,0,2);
+    for(let i=0;i<NP;i++){ rad[i]-=S.dt*pull*(1.5/(rad[i]*0.3+0.3)); ang[i]+=S.dt*(3.5/(rad[i]+0.4)); if(rad[i]<0.35){rad[i]=rnd(16,23);ang[i]=Math.random()*6.283;}
+      const r=rad[i]; pp[i*3]=Math.cos(ang[i])*r; pp[i*3+1]=-surf(r,depth)+0.1; pp[i*3+2]=Math.sin(ang[i])*r; }
+    pg.attributes.position.needsUpdate=true;
+    for(let i=0;i<NC;i++){ cr[i]-=S.dt*pull*(2.4/(cr[i]*0.25+0.4)); ca[i]+=S.dt*(5/(cr[i]+0.5)); if(cr[i]<0.45){cr[i]=rnd(17,24);ca[i]=Math.random()*6.283;}
+      const r=cr[i]; const fade=clamp((r-0.45)/1.6,0,1); d.position.set(Math.cos(ca[i])*r,-surf(r,depth)+0.35,Math.sin(ca[i])*r); d.rotation.set(ca[i]*2,ca[i]*cs[i]*3,0.4);
+      d.scale.setScalar((0.7+0.6*clamp(r/10,0,1))*(0.15+0.85*fade)); d.updateMatrix(); coins.setMatrixAt(i,d.matrix);
+      col.copy(gold).lerp(white,1-clamp(r/6,0,1)).multiplyScalar(1.1+0.8*(1-clamp(r/8,0,1))); coins.setColorAt(i,col); }
+    coins.instanceMatrix.needsUpdate=true; coins.instanceColor.needsUpdate=true;
+    const t=S.t*0.07; cam.position.set(Math.sin(t)*20,9-2*clamp(S.k-1,0,1),Math.cos(t)*20); cam.lookAt(0,-2.5,0);
+  }};
+}
+
+function sceneCity(){
+  const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x05060a,0.02);
+  const cam=new THREE.PerspectiveCamera(45,1,0.1,200);
+  const G=56, N=G*G; const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.72,1,0.72),new THREE.MeshBasicMaterial({color:0xffffff}),N); scene.add(mesh);
+  const rank=new Float32Array(N), hs=new Float32Array(N); const d=new THREE.Object3D();
+  const DS=7, ND=Math.ceil(G/DS); const perm=[]; for(let i=0;i<ND*ND;i++) perm.push(i); for(let i=perm.length-1;i>0;i--){ const j=Math.floor(srand()*(i+1)); [perm[i],perm[j]]=[perm[j],perm[i]]; }
+  for(let i=0;i<N;i++){ const gx=i%G, gz=Math.floor(i/G); const x=gx-G/2+.5, z=gz-G/2+.5; const r=Math.hypot(x,z); const h=0.3+srand()*2.2+3.5*Math.exp(-r*r/90); hs[i]=h;
+    d.position.set(x,h/2,z); d.scale.set(1,h,1); d.updateMatrix(); mesh.setMatrixAt(i,d.matrix);
+    const dist=perm[Math.floor(gx/DS)*ND+Math.floor(gz/DS)]/(ND*ND); rank[i]=dist*0.82+srand()*0.18; }    // district by district, jitter inside each
+  const off=C(0x06080d), warm=C(0xb97437), hot=C(0xffcf90), col=new THREE.Color();
+  const tower=new THREE.Mesh(new THREE.BoxGeometry(5,1,5),new THREE.MeshBasicMaterial({color:0xfff3dd})); tower.position.y=0.5; tower.scale.y=0.001; scene.add(tower);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({color:0x05060a})); ground.rotation.x=-Math.PI/2; ground.position.y=-0.01; scene.add(ground);
+  mesh.setColorAt(0,off); // allocate instanceColor
+  return {scene,cam,update(S){
+    const f=Math.pow(clamp(S.ts/6,0,1),1.5)+0.3*clamp(S.k-1,0,1);               // dark city → lit district by district over 0–6s
+    for(let i=0;i<N;i++){ const lit=clamp((f-rank[i])/0.06,0,1); const flick=lit*(0.8+0.2*Math.sin(S.t*6+i));
+      col.copy(off).lerp(warm,flick).lerp(hot,lit*0.3*clamp(S.k-1,0,1)).multiplyScalar(1+0.17*lit); mesh.setColorAt(i,col); }
+    mesh.instanceColor.needsUpdate=true;
+    const th=28*ease(clamp(S.k-1,0,1)); tower.visible=th>0; tower.scale.y=Math.max(0.001,th); tower.position.y=th/2;
+    const t=S.t*0.06; const r=26; cam.position.set(Math.sin(t)*r,12+6*clamp(S.k-1,0,1),Math.cos(t)*r); cam.lookAt(-1,-2.1+8*clamp(S.k-1,0,1),0);
+  }};
+}
+
+function sceneFolds(){
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(37,1,0.1,100);
+  scene.add(new THREE.HemisphereLight(0xb5dcff,0x47265a,2.1));
+  const key=new THREE.DirectionalLight(0xffffff,2); key.position.set(-4,5,6); scene.add(key);
+  const folds=[];
+  // Illustrative ribbon-like folds, not simulated protein structures. Leave space between specimens.
+  for(let i=0;i<13;i++){
+    const path=new THREE.CatmullRomCurve3(Array.from({length:41},(_,j)=>{
+      const t=j/40*Math.PI*2;
+      return new THREE.Vector3(Math.sin(2*t+i*.83)*(.83+.24*Math.cos(3*t)),Math.sin(3*t+i*.37)*.65,Math.cos(2*t)*.45+Math.sin(t)*.28);
+    }));
+    const mesh=new THREE.Mesh(new THREE.TubeGeometry(path,64,.055,6,false),new THREE.MeshStandardMaterial({
+      color:i===0?0x7de4ec:new THREE.Color().setHSL(.60+i*.018,.71,.62),metalness:.26,roughness:.38
+    }));
+    folds.push(mesh); scene.add(mesh);
+  }
+  return {scene,cam,update(S){
+    cam.position.set(0,0,17/Math.min(1,S.aspect/1.5));
+    const hero=folds[0]; hero.position.set(-4.2,1.55,0); hero.scale.setScalar(1.62); hero.rotation.y=S.t*.38;
+    for(let j=1;j<folds.length;j++){
+      const m=folds[j], n=j-1, p=tw(S,.6+j*.32,1.6+j*.32);
+      m.visible=p>0; m.scale.setScalar(p*.68); m.rotation.set(.18,S.t*.28+j*.71,.1);
+      m.position.set(-1.6+(n%6)*1.71,2.48-Math.floor(n/6)*2.07,0);
+    }
+  }};
+}
+
+function sceneFork(){
+  const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x05060a,0.03);
+  const cam=new THREE.PerspectiveCamera(45,1,0.1,120);
+  const segs=[]; const gcol=[C(0x5cf59a),C(0xff5c6c),C(0x9aa4b8)]; const pcol=[C(0x9dffc4),C(0xff8a96),C(0xc4d2ff)];
+  function branch(p,dir,len,depth,g,parent){ if(depth>8||len<0.08) return; const q=p.clone().add(dir.clone().multiplyScalar(len)); const idx=segs.length; segs.push({a:p,b:q,depth,g,parent,len});
+    const n=depth===0?1:2; for(let i=0;i<n;i++){ const ax=new THREE.Vector3(srand()-.5,srand()-.5,srand()-.5).normalize(); const nd=dir.clone().applyAxisAngle(ax,(srand()*0.35+0.3)*(i?1:-1)).add(new THREE.Vector3(0,0.12,0)).normalize();
+      branch(q,nd,len*0.78,depth+1,g,idx); } }
+  for(let g=0;g<3;g++){ const a=g/3*6.283+0.6; branch(new THREE.Vector3(0,-6,0),new THREE.Vector3(Math.cos(a)*0.45,1,Math.sin(a)*0.45).normalize(),2.6,0,g,-1); }
+  const order=segs.map((s,i)=>i).sort((x,y)=>segs[x].depth-segs[y].depth);           // draw order: trunk first
+  const n=segs.length; const pos=new Float32Array(n*6), col=new Float32Array(n*6);
+  order.forEach((si,i)=>{ const s=segs[si]; pos.set([s.a.x,s.a.y,s.a.z,s.b.x,s.b.y,s.b.z],i*6); });
+  const geo=new LineSegmentsGeometry(); geo.setPositions(pos); geo.setColors(col);
+  const lmat=new LineMaterial({vertexColors:true,linewidth:2.5,transparent:true,opacity:.95}); lmat.resolution.set(W,H);
+  const lines=new LineSegments2(geo,lmat); lines.frustumCulled=false; scene.add(lines);
+  const carr=geo.attributes.instanceColorStart.data;
+  // light pulses: one path per tip (root→tip), a few dozen per branch, with trails
+  const paths=[]; segs.forEach((s,i)=>{ if(s.depth===8){ const ch=[]; let k=i; while(k>=0){ ch.unshift(k); k=segs[k].parent; } paths.push({ch,g:s.g}); } });
+  const PPG=30, TRL=5; const pulses=[]; for(let g=0;g<3;g++){ const mine=paths.filter(p=>p.g===g); for(let j=0;j<PPG;j++){ const p=mine[Math.floor(srand()*mine.length)]; const cum=[0]; p.ch.forEach(k=>cum.push(cum[cum.length-1]+segs[k].len)); pulses.push({ch:p.ch,cum,g,ph:srand(),sp:0.12+srand()*0.1}); } }
+  const NPU=pulses.length*TRL; const pm=new THREE.InstancedMesh(new THREE.SphereGeometry(0.1,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),NPU); pm.frustumCulled=false; scene.add(pm);
+  const d=new THREE.Object3D(), pc=new THREE.Color(), tmp=new THREE.Vector3();
+  const along=(pu,u)=>{ const total=pu.cum[pu.cum.length-1]; const s=u*total; let k=0; while(k<pu.ch.length-1&&pu.cum[k+1]<s) k++; const sg=segs[pu.ch[k]]; const f=clamp((s-pu.cum[k])/sg.len,0,1); return tmp.copy(sg.a).lerp(sg.b,f); };
+  const pale=C(0xdfe6f2), c=new THREE.Color();
+  return {scene,cam,update(S){
+    const grow=clamp(S.ts/4.5,0,1); geo.instanceCount=Math.max(1,Math.floor(n*grow));
+    const mix=Math.max(ease(clamp(S.k,0,1)),tw(S,2,5.5)), pulse=clamp(S.k-1,0,1);
+    for(let i=0;i<n;i++){ const s=segs[order[i]]; c.copy(pale).lerp(gcol[s.g],mix); const pw=1+pulse*0.8*Math.max(0,Math.sin(S.t*3-s.depth*0.8)); c.multiplyScalar(pw*(1.0+0.5*(s.depth/8)));
+      for(let q=0;q<2;q++){ carr.array[i*6+q*3]=c.r; carr.array[i*6+q*3+1]=c.g; carr.array[i*6+q*3+2]=c.b; } }
+    carr.needsUpdate=true; lmat.resolution.set(W,H);
+    const vis=clamp((S.ts-1.2)/1.5,0,1);                       // pulses start once the tree has grown
+    pulses.forEach((pu,i)=>{ const u0=(S.t*pu.sp+pu.ph)%1; for(let j=0;j<TRL;j++){ const u=u0-j*0.012; const on=vis>0&&u>0&&u<grow;
+        if(on){ const p=along(pu,u); d.position.copy(p); d.scale.setScalar((1-j/TRL)*(0.6+0.6*vis)); } else { d.scale.setScalar(0.0001); }
+        d.updateMatrix(); pm.setMatrixAt(i*TRL+j,d.matrix); pc.copy(pcol[pu.g]).multiplyScalar(1.8*(1-j/TRL*0.7)); pm.setColorAt(i*TRL+j,pc); } });
+    pm.instanceMatrix.needsUpdate=true; pm.instanceColor.needsUpdate=true;
+    const t=S.t*0.09; cam.position.set(Math.sin(t)*17,3+Math.sin(t*.7),Math.cos(t)*17); cam.lookAt(-3.2,1.2,0);   // tree sits right of the headline
+  }};
+}
+
+function sceneHorizon(){
+  const scene=new THREE.Scene(); const cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  const mat=new THREE.ShaderMaterial({uniforms:{t:{value:0},k:{value:0},aspect:{value:1.7}},
+    vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
+    fragmentShader:`precision highp float; uniform float t,k,aspect; varying vec2 vUv;
+      float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+      float stars(vec2 p,float sc){ vec2 g=floor(p*sc); vec2 f=fract(p*sc)-0.5; float h=hash(g); vec2 o=(vec2(hash(g+7.3),hash(g+3.1))-0.5)*0.7;
+        float s=smoothstep(0.09,0.0,length(f-o))*step(0.9,h); return s*(0.55+0.45*sin(t*1.5+h*60.0)); }
+      void main(){ vec2 c=(vUv-vec2(0.62,0.6))*vec2(aspect,1.0); float r=length(c); float rs=0.13+0.03*k; float m=0.010+0.012*k;
+        vec2 w=c*(1.0+m/(r*r+0.002)); vec3 col=vec3(0.9,0.95,1.0)*(stars(w+vec2(t*0.004,0.0),70.0)+0.6*stars(w*1.7+3.0,40.0));
+        float ang=atan(c.y,c.x); float dr=r-rs*1.4; float disk=exp(-dr*dr/(0.0022+0.004*k))*(0.5+0.5*sin(ang*4.0+t*2.0+r*30.0))*(0.6+0.4*sin(ang-0.8));
+        col+=vec3(1.0,0.62,0.28)*disk*(1.0+1.6*k); float ring=exp(-pow((r-rs*1.035)/0.0045,2.0)); col+=vec3(1.0,0.92,0.82)*ring*2.2;
+        float glow=exp(-(r-rs)*5.5)*0.4; col+=vec3(0.95,0.55,0.3)*glow*(1.0+k*0.5); col*=smoothstep(rs,rs*1.012,r);
+        col*=1.0-0.35*smoothstep(0.6,1.1,r); gl_FragColor=vec4(col,1.0); }`});
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat));
+  return {scene,cam,update(S){ mat.uniforms.t.value=S.t; mat.uniforms.k.value=clamp(S.k,0,2)/2; mat.uniforms.aspect.value=S.aspect; }};
+}
+
+function sceneNow(){
+  const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(60,1,0.1,200);
+  const N=7000; const p=new Float32Array(N*3); for(let i=0;i<N;i++){ const v=new THREE.Vector3().randomDirection().multiplyScalar(rnd(10,90)); p.set([v.x,v.y,v.z],i*3); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  const m=new THREE.PointsMaterial({color:0xdfe6f2,size:0.14,transparent:true,opacity:.85}); scene.add(new THREE.Points(g,m));
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(6,0.015,6,200),new THREE.MeshBasicMaterial({color:0x7fe7ff,transparent:true,opacity:.5})); scene.add(ring);
+  // callback: the scene-1 ACME slide, redrawn on a canvas, shrinks into a single star
+  const cv=document.createElement('canvas'); cv.width=1024; cv.height=576; const g2=cv.getContext('2d');
+  g2.fillStyle='#fff'; g2.fillRect(0,0,1024,576); g2.fillStyle='#1f4e9c'; g2.fillRect(0,0,1024,62); g2.fillStyle='#e9b60b'; g2.fillRect(0,62,1024,7);
+  g2.beginPath(); g2.arc(848,31,15,0,6.283); g2.fill(); g2.fillStyle='#fff'; g2.font='bold 30px Arial'; g2.fillText('ACME Corp',872,42);
+  g2.fillStyle='#1f4e9c'; g2.font='bold 58px Arial'; g2.fillText('Q4 Strategy Update',62,152); g2.fillStyle='#555'; g2.font='26px Arial'; g2.fillText('AI Roadmap Review · Prepared for the Steering Committee',62,196);
+  g2.fillStyle='#1a1a1a'; g2.font='30px Arial'; ['• AI adoption up 23% QoQ','• Pilot programs on track (3 of 4)','• Vendor evaluation in progress','• Next steps: align on FY budget'].forEach((s,i)=>g2.fillText(s,62,270+i*58));
+  const pie=[[0,.46,'#1f4e9c'],[.46,.71,'#e9b60b'],[.71,.88,'#8ab4f8'],[.88,1,'#c9c9c9']]; pie.forEach(([a,b,cc])=>{ g2.fillStyle=cc; g2.beginPath(); g2.moveTo(800,350); g2.arc(800,350,120,a*6.283-1.57,b*6.283-1.57); g2.fill(); });
+  g2.fillStyle='#888'; g2.font='18px Arial'; g2.fillText('Confidential — internal use only',62,540); g2.fillText('Slide 1',900,540);
+  const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace;
+  const slideM=new THREE.Mesh(new THREE.PlaneGeometry(14.2,8),new THREE.MeshBasicMaterial({map:tex,transparent:true})); slideM.position.set(0,0.6,-14); scene.add(slideM);
+  const star=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xfff3dc,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0})); star.position.set(0,0.6,-14); scene.add(star);
+  return {scene,cam,update(S){ cam.position.set(0,0,0); cam.rotation.y=S.t*0.008; cam.rotation.x=Math.sin(S.t*0.05)*0.04;
+    const u=tw(S,0.6,5.4);                                    // slide shrinks and tumbles into a star
+    slideM.scale.setScalar(Math.max(0.001,1-u)); slideM.rotation.set(u*0.5,u*1.4,u*0.6); slideM.material.opacity=1-Math.pow(u,8);
+    const flash=Math.exp(-Math.pow((S.ts-5.4)*1.4,2)); star.scale.setScalar(1.6+8*flash+0.3*Math.sin(S.t*3)); star.material.opacity=clamp((u-0.55)*2.5,0,1)*(0.75+0.25*flash);
+    ring.position.set(0,0.6,-14); ring.rotation.x=S.t*0.1; ring.rotation.y=S.t*0.13; ring.scale.setScalar(0.4+0.6*u+clamp(S.k,0,2)*0.5); ring.material.opacity=(0.1+0.6*u)-0.2*clamp(S.k-1,0,1); m.opacity=0.85-0.4*clamp(S.k-1,0,1); }};
+}
+
+const BUILDERS=[null,sceneCurve,sceneSand,sceneMirror,sceneClock,sceneSwarm,sceneWell,sceneCity,sceneFolds,sceneFork,sceneHorizon,sceneNow];
+
+/* ======================================================================
+   ENGINE
+   ====================================================================== */
+const Q=new URLSearchParams(location.search);
+let cur=clamp((parseInt(Q.get('scene'))||1)-1,0,DATA.length-1);
+let beat=clamp(parseInt(Q.get('beat'))||0,0,DATA[cur].beats.length-1);
+let auto=Q.get('auto')==='1';
+let beatT=0, sceneT=0, T=0, trans=null;
+let still=Q.has('seek')&&!auto&&!Q.has('step');
+if(Q.has('seek')) T=sceneT=beatT=Math.max(0,parseFloat(Q.get('seek'))||0);
+if(still) document.documentElement.classList.add('noanim');
+const built=[];
+function get(i){ if(i<0||i>=DATA.length||!BUILDERS[i]) return null; if(!built[i]){ const o=BUILDERS[i](); o.k=o.beat=(i===cur?beat:0); built[i]=o; } return built[i]; }
+
+const canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+const _gl=renderer.getContext(), _dbg=_gl.getExtension('WEBGL_debug_renderer_info');
+const SOFT=/swiftshader|llvmpipe|software/i.test(_dbg?_gl.getParameter(_dbg.UNMASKED_RENDERER_WEBGL):''); // software GL: drop MSAA + DPR
+renderer.setPixelRatio(SOFT?1:Math.min(2,window.devicePixelRatio||1));
+renderer.setClearColor(0x05060a,1);
+let W=innerWidth,H=innerHeight, rtA, rtB;
+const MODES={fade:0,wipe:1,iris:2,glitch:3,zoom:4,pixel:5,shatter:0};
+const compMat=new THREE.ShaderMaterial({uniforms:{tA:{value:null},tB:{value:null},p:{value:0},mode:{value:0},res:{value:new THREE.Vector2(1,1)},t:{value:0}},
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
+  fragmentShader:`precision highp float; uniform sampler2D tA,tB; uniform float p,t; uniform int mode; uniform vec2 res; varying vec2 vUv;
+    float hash(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453); }
+    void main(){ vec2 uv=vUv; vec4 a,b; float m; vec3 extra=vec3(0.0);
+      if(mode==1){ float e=smoothstep(uv.x-0.12,uv.x+0.12,p*1.3-0.15); vec2 d=vec2(0.0,(1.0-abs(e-0.5)*2.0)*0.03*sin(uv.y*30.0+t*8.0));
+        a=texture2D(tA,uv+d); b=texture2D(tB,uv-d); m=e; extra=vec3(1.0,0.8,0.5)*(1.0-abs(e-0.5)*2.0)*0.35; }
+      else if(mode==2){ vec2 c=(uv-0.5)*vec2(res.x/res.y,1.0); float r=length(c); float R=p*1.25; m=1.0-smoothstep(R-0.06,R,r);
+        a=texture2D(tA,0.5+(uv-0.5)*(1.0+p*0.15)); b=texture2D(tB,uv); extra=vec3(1.0,0.9,0.7)*exp(-pow((r-R)/0.012,2.0))*0.8; }
+      else if(mode==3){ vec2 blk=floor(uv*vec2(26.0,15.0)); float h=hash(blk); float near=smoothstep(0.0,0.18,abs(h-p)); vec2 sh=vec2((hash(blk+1.7)-0.5)*0.25*(1.0-near),0.0);
+        a=texture2D(tA,uv+sh); b=texture2D(tB,uv-sh); m=step(h,p); vec4 r1=texture2D(tA,uv+sh*2.0); a.r=mix(a.r,r1.r,1.0-near); }
+      else if(mode==4){ vec2 c=uv-0.5; float z=p*p; a=texture2D(tA,0.5+c*(1.0+z*3.0)); b=texture2D(tB,0.5+c*(1.0-(1.0-p)*(1.0-p)*0.6)); m=smoothstep(0.3,0.75,p); extra=vec3(1.0)*(1.0-abs(p-0.5)*2.0)*0.25; }
+      else if(mode==5){ float px=sin(p*3.14159)*52.0+1.0; vec2 q=(floor(uv*res/px)+0.5)*px/res; a=texture2D(tA,q); b=texture2D(tB,q); m=step(0.5,p); }
+      else { a=texture2D(tA,uv); b=texture2D(tB,uv); m=p; }
+      gl_FragColor=vec4(mix(a.rgb,b.rgb,m)+extra,1.0);
+      #include <colorspace_fragment>
+    }`});
+const compScene=new THREE.Scene(); compScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),compMat));
+const compCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+// post: bloom is applied to the composite (A/B transition output), so the GLSL transition path is untouched
+const composer=new EffectComposer(renderer); composer.addPass(new RenderPass(compScene,compCam));
+const bloom=new UnrealBloomPass(new THREE.Vector2(W,H),0.75,0.45,0.6); composer.addPass(bloom); composer.addPass(new OutputPass());
+// mouse parallax: camera micro-offset (±0.15), zero without a mouse so ?seek stills stay deterministic
+const mouse={x:0,y:0}, par={x:0,y:0};
+addEventListener('pointermove',e=>{ mouse.x=(e.clientX/W-0.5)*2; mouse.y=-(e.clientY/H-0.5)*2; });
+function resize(){ W=innerWidth;H=innerHeight; renderer.setSize(W,H,false); const pr=renderer.getPixelRatio(); const w=Math.floor(W*pr),h=Math.floor(H*pr);
+  rtA&&rtA.dispose(); rtB&&rtB.dispose(); rtA=new THREE.WebGLRenderTarget(w,h,{samples:SOFT?0:4}); rtB=new THREE.WebGLRenderTarget(w,h,{samples:SOFT?0:4}); compMat.uniforms.res.value.set(w,h); composer.setSize(W,H); }
+addEventListener('resize',resize); resize();
+
+/* ---------- DOM: template slide, HUD, notes, overview ---------- */
+const $=id=>document.getElementById(id);
+const slide=$('slide'), paper=$('paper'), hud=$('hud'), head=$('head'), kicker=$('kicker'), dots=$('dots'), notes=$('notes'), ov=$('ov');
+function paperHTML(b){ return `<div class="bar"><div class="logo"><i></i>ACME Corp</div></div>
+  <h1>Q4 Strategy Update</h1><h2>AI Roadmap Review · Prepared for the Steering Committee</h2>
+  ${b>=1?`<ul><li>AI adoption up <b>23%</b> QoQ</li><li>Pilot programs on track (3 of 4)</li><li>Vendor evaluation in progress</li><li>Next steps: align on FY budget</li></ul>
+  <div class="pie"></div><div class="legend"><i style="background:#1f4e9c"></i>Core ops 46%<br><i style="background:#e9b60b"></i>AI initiatives 25%<br><i style="background:#8ab4f8"></i>Cloud 17%<br><i style="background:#c9c9c9"></i>Other</div>`:''}
+  <div class="foot"><span>Confidential — internal use only</span><span>Slide ${b+1}</span></div><div class="wait">Wait.</div>`; }
+function tagify(s){ return s.replace(/\[([^\]]+)\]/g,(m,w)=>{ const k=w.toUpperCase(); const cls=k.startsWith('MEASURED')?'M':k.startsWith('TREND')?'T':k.startsWith('SPECULATION')?'S':k.startsWith('REPORTED')?'R':''; return `<span class="tag ${cls}">${w}</span>`; }); }
+function setHUD(){
+  const sc=DATA[cur], b=sc.beats[beat];
+  if(sc.dom){ slide.classList.add('show'); hud.classList.add('hide'); paper.className='paper b'+beat; paper.innerHTML=paperHTML(beat); }
+  else { slide.classList.remove('show'); hud.classList.remove('hide');
+    kicker.innerHTML=`<span><b>${String(cur+1).padStart(2,'0')}</b> / ${DATA.length}</span><span>${sc.title}</span><span>${sc.metaphor}</span>`;
+    head.classList.remove('in'); head.textContent=b.text; void head.offsetWidth; head.classList.add('in');
+    dots.innerHTML=sc.beats.map((_,i)=>`<div class="dot${i<=beat?' on':''}"></div>`).join(''); }
+  notes.innerHTML=`<div class="nb"><span>Speaker notes · ${sc.title} · beat ${beat+1}/${sc.beats.length}</span><span>${auto?'AUTO':''}</span></div>${tagify(b.notes)}
+    <div class="legend"><span class="tag M">MEASURED</span><span class="tag T">TREND</span><span class="tag R">REPORTED</span><span class="tag S">SPECULATION</span> no tag = framing / illustrative</div>`;
+  [...ov.children].forEach((c,i)=>c.classList.toggle('cur',i===cur));
+  $('hint').style.display=cur===0?'':'none';   // key hints only on scene 1
+}
+ov.innerHTML=DATA.map((s,i)=>`<div class="card" data-i="${i}"><small>${String(i+1).padStart(2,'0')} · ${s.tr}</small><b>${s.title}</b><em>${s.metaphor} · ${s.beats.length} beats</em></div>`).join('');
+ov.addEventListener('click',e=>{ const c=e.target.closest('.card'); if(!c) return; ov.classList.remove('show'); jump(+c.dataset.i); });
+
+function shatter(){
+  const html=paper.innerHTML, layer=$('shards'), cols=8, rows=5, tw=W/cols, th=H/rows; layer.innerHTML='';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){ const tile=document.createElement('div'); tile.className='shard'; tile.style.cssText=`left:${c*tw}px;top:${r*th}px;width:${tw+1}px;height:${th+1}px`;
+    const inner=document.createElement('div'); inner.className='shardin paper'; inner.style.cssText=`left:${-c*tw}px;top:${-r*th}px;width:${W}px;height:${H}px`; inner.innerHTML=html; tile.appendChild(inner); layer.appendChild(tile);
+    const dx=(c-cols/2+.5)*rnd(40,260), dy=rnd(300,1100), rot=rnd(-120,120);
+    tile.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg)`,opacity:0}],{duration:rnd(900,1500),delay:rnd(0,200)+(rows-r)*45,easing:'cubic-bezier(.35,0,.9,.6)',fill:'forwards'}); }
+  setTimeout(()=>layer.innerHTML='',2200);
+}
+function goScene(to,dir){ to=clamp(to,0,DATA.length-1); if(to===cur) return; const from=cur; trans=null;
+  const o=get(to); if(o){ o.beat=0; }
+  if(DATA[from].dom && dir>0 && DATA[to].tr==='shatter'){ shatter(); }
+  else if(!DATA[to].dom){ trans={from,to,t:0,dur:1.6,mode:dir>0?MODES[DATA[to].tr]:0}; }
+  cur=to; beat=dir<0?DATA[to].beats.length-1:0; beatT=0; sceneT=0; if(o){o.beat=beat;o.k=beat;} setHUD(); setTimeout(()=>get(cur+1),500); }
+function resume(){ if(!still) return; still=false; document.documentElement.classList.remove('noanim'); last=performance.now(); requestAnimationFrame(frame); }
+function jump(i){ if(i===cur) return; resume(); goScene(i,i>cur?1:-1); }
+function next(){ resume(); if(beat<DATA[cur].beats.length-1){ beat++; beatT=0; setHUD(); } else if(cur<DATA.length-1) goScene(cur+1,1); else auto=false; }
+function prev(){ resume(); if(beat>0){ beat--; beatT=0; setHUD(); } else if(cur>0) goScene(cur-1,-1); }
+
+addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey) return; const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'){ e.preventDefault(); next(); }
+  else if(k==='ArrowLeft'||k==='PageUp'){ e.preventDefault(); prev(); }
+  else if(k==='n'||k==='N') notes.classList.toggle('show');
+  else if(k==='o'||k==='O') ov.classList.toggle('show');
+  else if(k==='a'||k==='A'){ resume(); auto=!auto; beatT=0; setHUD(); }
+  else if(k==='f'||k==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }
+  else if(k==='b'||k==='B') $('black').classList.toggle('show');
+  else if(k==='Escape') ov.classList.remove('show');
+  else if(k==='Home') jump(0); else if(k==='End') jump(DATA.length-1); });
+canvas.addEventListener('click',()=>next()); slide.addEventListener('click',()=>next());
+setTimeout(()=>$('hint').classList.add('fade'),7000);
+addEventListener('error',e=>{ const el=$('err'); el.style.display='block'; el.textContent='Error: '+(e.message||e); });
+
+/* ---------- loop ---------- */
+function renderInto(rt,idx,dt){ renderer.setRenderTarget(rt); const o=get(idx); if(!o){ renderer.clear(); return; }
+  const isCur=idx===cur; const S={dt,t:T,beat:isCur?beat:o.beat,bp:isCur?beatT:99,ts:isCur?sceneT:99,aspect:W/H}; if(isCur) o.beat=beat;
+  o.k+=(S.beat-o.k)*Math.min(1,dt*2.2); S.k=o.k; if(o.cam.isPerspectiveCamera){ o.cam.aspect=W/H; o.cam.updateProjectionMatrix(); } o.update(S); if(o.cam.isPerspectiveCamera&&(par.x||par.y)){ o.cam.position.x+=par.x*0.15; o.cam.position.y+=par.y*0.15; } renderer.render(o.scene,o.cam); }
+let last=performance.now();
+function frame(now){ if(!still) requestAnimationFrame(frame); const rdt=still?0:Math.min(1,(now-last)/1000), dt=Math.min(0.05,rdt); last=now; T+=dt; beatT+=rdt; sceneT+=dt;
+  if(auto&&!trans&&beatT>(DATA[cur].beats[beat].dur||6)) next();
+  par.x+=(mouse.x-par.x)*Math.min(1,dt*3); par.y+=(mouse.y-par.y)*Math.min(1,dt*3);
+  if(DATA[cur].dom) paper.classList.toggle('pre',beat<2&&beatT>5);   // last second of the boring slide: it is about to break
+  if(trans){ trans.t+=dt; if(trans.t>=trans.dur) trans=null; }
+  renderInto(rtA,trans?trans.from:cur,dt); if(trans) renderInto(rtB,trans.to,dt);
+  compMat.uniforms.tA.value=rtA.texture; compMat.uniforms.tB.value=trans?rtB.texture:rtA.texture; compMat.uniforms.p.value=trans?ease(trans.t/trans.dur):0; compMat.uniforms.mode.value=trans?trans.mode:0; compMat.uniforms.t.value=T;
+  renderer.setRenderTarget(null); composer.render(); }
+setHUD(); if(!still && cur<DATA.length-1) setTimeout(()=>get(cur+1),800); requestAnimationFrame(frame);
+addEventListener('resize',()=>{ if(still) requestAnimationFrame(frame); });
+if(Q.get('step')) setInterval(next,+Q.get('step')); // ?step=ms: drive next() on a timer (smoke test for transitions)
+window.__deck={next,prev,jump,get state(){return {cur,beat,auto};},durations:DATA.map(d=>d.beats.reduce((s,b)=>s+(b.dur||6),0))};
+</script>
+</body>
+</html>
