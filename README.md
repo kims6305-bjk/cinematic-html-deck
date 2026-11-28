@@ -30,7 +30,7 @@ both under control.
 | The deck shows figures that must not drift | Captures frames, reads them with OCR, compares numbers with the fact list in both directions | ✅ used (OCR script is macOS only) |
 | You need a video file | Records autoplay to mp4, 1600×900 at 30 fps | ✅ used on macOS |
 | The deck will be opened on a phone | Captures phone-sized frames; adds touch and rotate hints | ⚠️ screen size only, no real-device test |
-| Windows or Linux | Chrome lookup and paths are handled | ⚠️ Windows 11: baseline deck rendered 12/12 and autoplay passed with `--gpu`; in software rendering the first scene ran about 6 s late. mp4 recording, free mode and Linux not run |
+| Windows or Linux | Chrome lookup and paths are handled | ⚠️ Windows 11: baseline deck rendered 12/12 and autoplay passed with `--gpu`; in software rendering scenes ran late and the autoplay check failed. Free mode ran once through Git Bash (see Limits). mp4 recording and Linux not run |
 
 Not a fit: editable PPTX, chart-first reports, or decks that people must edit by hand afterwards.
 
@@ -156,7 +156,8 @@ The scripts rely on a small contract every deck must expose — `?scene`, `?beat
 - Free mode results vary from run to run. The published brief was run once from a fresh clone on macOS (Opus,
   about 50 public facts, Korean): 91 minutes, a 16-scene 1.2 MB offline deck that passed every machine check. Visual
   review still found lines crossing text in a few scenes. The legibility line in the brief was added after that
-  run and its effect has not been measured.
+  run. A second run with it, on Windows 11 (69 minutes, 18 scenes, 2.2 MB), passed the same checks with `--gpu`, and
+  lines still ran behind text in at least one scene. One run each way is not a measurement of the line's effect.
 
 ## For AI agents
 
