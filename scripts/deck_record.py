@@ -5,7 +5,7 @@ usage: deck_record.py DECK.html OUT.mp4 [--seconds 60] [--url-extra "scene=1"] [
 Default runs headless with SwiftShader (works without a display). --gpu uses the real GPU
 (needs a logged-in desktop session; faster and prettier).
 """
-import argparse, base64, json, pathlib, socket, subprocess, sys, tempfile, time, urllib.request
+import argparse, atexit, base64, json, pathlib, socket, subprocess, sys, tempfile, time, urllib.request
 import websocket  # pip install websocket-client
 
 import os, shutil
@@ -21,6 +21,12 @@ def free_port():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
 
 
+def tmpdir():
+    d = tempfile.mkdtemp()
+    atexit.register(shutil.rmtree, d, ignore_errors=True)
+    return d
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('deck'); ap.add_argument('out')
@@ -34,7 +40,7 @@ def main():
     port = free_port()
     flags = [CHROME, f'--remote-debugging-port={port}', '--headless=new', f'--window-size={w},{h}',
              '--no-first-run', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required',
-             f'--user-data-dir={tempfile.mkdtemp()}', 'about:blank']
+             f'--user-data-dir={tmpdir()}', 'about:blank']
     if not a.gpu:
         flags[3:3] = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
     chrome = subprocess.Popen(flags, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -53,7 +59,7 @@ def main():
         send('Page.navigate', url=url)
         time.sleep(3)  # let the deck boot
         send('Page.startScreencast', format='jpeg', quality=85, maxWidth=w, maxHeight=h, everyNthFrame=1)
-        frames_dir = tempfile.mkdtemp(); frames = []; errors = []
+        frames_dir = tmpdir(); frames = []; errors = []
         t0 = time.time(); ws.settimeout(5)
         while time.time() - t0 < a.seconds:
             try:

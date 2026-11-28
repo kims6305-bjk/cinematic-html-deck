@@ -55,7 +55,7 @@ for i in range(a.start, a.n + 1):
             shot = Path(tmp) / f'{attempt}-{name}'
             cmd[-2] = f'--screenshot={shot}'
             try:
-                p = subprocess.run(cmd, capture_output=True, text=True, timeout=40)
+                p = subprocess.run(cmd, capture_output=True, encoding='utf-8', errors='replace', timeout=40)
                 break
             except subprocess.TimeoutExpired:
                 print(f'scene {i:02d}: timed out ({attempt+1}/2); check that ?seek freezes rendering', flush=True)
@@ -64,7 +64,7 @@ for i in range(a.start, a.n + 1):
         if p and p.returncode == 0 and shot.is_file():
             try:
                 with Image.open(shot) as im:
-                    uniq = len(set(im.convert('RGB').resize((160, 90)).getdata()))
+                    uniq = len(im.convert('RGB').resize((160, 90)).getcolors(160 * 90))
             except OSError as e:
                 print(f'scene {i:02d}: unreadable screenshot: {e}')
         ok = uniq > 50 and not errs
