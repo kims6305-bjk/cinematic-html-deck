@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <style>
   :root{--ink:#14171c;--paper:#f6f3ec;--line:#cfc8b8;--a:#0f766e;--b:#b45309;--mute:#5b6470}
-  *{box-sizing:border-box} body{margin:0;width:1600px;height:660px;background:var(--paper);color:var(--ink);
+  *{box-sizing:border-box;word-break:keep-all} body{margin:0;width:1600px;height:660px;background:var(--paper);color:var(--ink);
     font-family:"Pretendard","Apple SD Gothic Neo","Helvetica Neue",Arial,sans-serif;padding:44px 56px}
   h1{font-family:Georgia,"Noto Serif KR",serif;font-size:46px;margin:0 0 6px;letter-spacing:-.5px}
   .sub{font-size:21px;color:var(--mute);margin-bottom:26px}
@@ -16,6 +16,7 @@
   li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--a);color:#fff;
     font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;transform:translateY(3px)}
   .b li::before{background:var(--b)}
+  .rec{font-size:15px;font-weight:700;background:var(--b);color:#fff;border-radius:999px;padding:3px 12px;margin-left:10px;vertical-align:5px}
   code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:16.5px;background:#efeadf;padding:1px 6px;border-radius:5px}
   .foot{margin-top:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
   .box{border:1.5px solid var(--ink);border-radius:12px;padding:13px 16px;background:#fffdf8}
@@ -25,7 +26,7 @@
 <div class="sub">An agent skill that builds a presentation as one HTML file of 3D scenes, then checks it by machine.</div>
 <div class="lanes">
   <div class="lane">
-    <h2>Baseline mode</h2><div class="tag">Reuse the bundled engine · step-by-step checks · cheaper</div>
+    <h2>Baseline mode</h2><div class="tag">Starts from the bundled deck, so its look carries over · cheaper</div>
     <ol>
       <li>Lock the script: 8–13 scenes, one metaphor each</li>
       <li>Pick cover and palette with the user</li>
@@ -35,7 +36,7 @@
     </ol>
   </div>
   <div class="lane b">
-    <h2>Free mode</h2><div class="tag">Facts fixed, everything else open · one long run · sound included</div>
+    <h2>Free mode<span class="rec">Recommended</span></h2><div class="tag">Facts fixed, everything else open · one long run · sound included</div>
     <ol>
       <li><code>facts.md</code> lists facts by topic, caveats attached</li>
       <li>Fill the five fixed points in <code>brief.md</code></li>

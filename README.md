@@ -79,9 +79,11 @@ python3 scripts/deck_verify.py assets/baseline.html 12 --cinematic --out /tmp/sh
 
 ## How to use it
 
-Ask your agent in plain language. The skill has two modes.
+Ask your agent in plain language. The skill has two modes. **Free mode is the recommended one.** Baseline mode
+starts from the bundled demo deck, so that deck's engine, look and pacing carry over into yours; free mode starts
+from your facts alone. Choose baseline mode when an hour-long run costs too much or you want to approve each step.
 
-### Baseline mode — the default
+### Baseline mode — cheaper, starts from the bundled deck
 
 > "Make a cinematic deck from this report. Ten scenes, for the Monday staff meeting."
 
@@ -96,7 +98,7 @@ The agent will:
 It reuses the engine inside `assets/baseline.html` — renderer, shader transitions, camera parallax, speaker notes,
 overview, keys — and rewrites only the data and the scene builders.
 
-### Free mode — when you want the ceiling
+### Free mode — recommended
 
 > "Free mode. Here is the material. Make the best deck you can, with sound."
 

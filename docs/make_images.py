@@ -11,30 +11,44 @@ IMG = ROOT / 'docs/images'
 # the test-run summary is filled from data, so the picture cannot drift from docs/test-runs.json
 d = json.loads((ROOT / 'docs/test-runs.json').read_text(encoding='utf-8'))
 e = html.escape
-lanes = ''.join(
-    f'<div class="lane{" b" if k else ""}"><h2>{e(r["platform"])}</h2><div class="tag">Brief {e(r["brief"])}</div>'
-    f'<div class="nums"><div class="n"><b>{r["minutes"]}</b><span>minutes</span></div>'
-    f'<div class="n"><b>{r["scenes"]}</b><span>scenes</span></div>'
-    f'<div class="n"><b>{r["size_mb"]}</b><span>MB, one file</span></div>'
-    f'<div class="n"><b>{r["console_errors"]}</b><span>console errors</span></div></div>'
-    f'<div class="row"><i>Model turns</i>{r["turns"]}</div>'
-    f'<div class="row"><i>Autoplay</i>{r["scenes"]}/{r["scenes"]} scenes in order, {r["autoplay_s"]} s '
-    f'(planned {r["autoplay_planned_s"]} s)</div>'
-    f'<div class="row"><i>Seen by eye</i>{e(r["seen"])}</div></div>' for k, r in enumerate(d['runs']))
-foot = ''.join(f'<div class="box"><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in d['caveats'])
-page = (IMG / 'test-runs.html').read_text(encoding='utf-8')
-for slot, val in (('@@NOTE@@', e(d['note'])), ('@@LANES@@', lanes), ('@@FOOT@@', foot)):
-    assert page.count(slot) == 1, slot
-    page = page.replace(slot, val)
+T = {'en': dict(title='Free mode, run twice on the same facts', brief='Brief ', minutes='minutes', scenes='scenes', mb='MB, one file',
+                err='console errors', turns='Model turns', auto='Autoplay', seen='Seen by eye',
+                line='{n}/{n} scenes in order, {a} s (planned {p} s)'),
+     'ko': dict(title='같은 사실 목록으로 자유 모드를 두 번 실행', brief='지시문: ', minutes='분', scenes='장면', mb='MB, 파일 하나',
+                err='콘솔 오류', turns='모델 턴 수', auto='자동재생', seen='눈으로 본 것',
+                line='{n}/{n}장면 순서대로, {a}초 (예정 {p}초)')}
+
+
+def summary(lang):
+    t, k = T[lang], d.get(lang, {})  # English text sits at the top level of the JSON, other languages under their code
+    lanes = ''.join(
+        f'<div class="lane{" b" if i else ""}"><h2>{e(r["platform"])}</h2>'
+        f'<div class="tag">{t["brief"]}{e(k["brief"][i] if k else r["brief"])}</div><div class="nums">'
+        + ''.join(f'<div class="n"><b>{r[f]}</b><span>{t[l]}</span></div>'
+                  for f, l in (('minutes', 'minutes'), ('scenes', 'scenes'), ('size_mb', 'mb'), ('console_errors', 'err')))
+        + f'</div><div class="row"><i>{t["turns"]}</i>{r["turns"]}</div><div class="row"><i>{t["auto"]}</i>'
+        + t['line'].format(n=r['scenes'], a=r['autoplay_s'], p=r['autoplay_planned_s'])
+        + f'</div><div class="row"><i>{t["seen"]}</i>{e(k["seen"][i] if k else r["seen"])}</div></div>'
+        for i, r in enumerate(d['runs']))
+    foot = ''.join(f'<div class="box"><b>{e(x)}</b><span>{e(y)}</span></div>' for x, y in (k or d)['caveats'])
+    page = (IMG / 'test-runs.html').read_text(encoding='utf-8')
+    for slot, val in (('@@TITLE@@', t['title']), ('@@NOTE@@', e((k or d)['note'])), ('@@LANES@@', lanes), ('@@FOOT@@', foot)):
+        assert page.count(slot) == 1, slot
+        page = page.replace(slot, val)
+    return page
+
 
 # reuse the Chrome lookup from the scripts by reading it out of deck_verify's source line block
 src = (ROOT / 'scripts/deck_verify.py').read_text(encoding='utf-8')
 ns = {}
 exec(src[src.index('import os, shutil'):src.index('ap = argparse')], ns)
 with tempfile.TemporaryDirectory() as tmp:
-    filled = Path(tmp) / 'test-runs.html'
-    filled.write_text(page, encoding='utf-8')
-    for source, size, name in ((IMG / 'overview.html', '1600,660', 'overview.png'), (filled, '1600,650', 'test-runs.png')):
+    jobs = [(IMG / 'overview.html', '1600,660', 'overview.png'), (IMG / 'overview.ko.html', '1600,660', 'overview.ko.png')]
+    for lang, name in (('en', 'test-runs.png'), ('ko', 'test-runs.ko.png')):
+        filled = Path(tmp) / f'{lang}.html'
+        filled.write_text(summary(lang), encoding='utf-8')
+        jobs.append((filled, '1600,650', name))
+    for source, size, name in jobs:
         subprocess.run([ns['CHROME'], '--headless=new', f'--window-size={size}', '--hide-scrollbars',
                         f'--screenshot={IMG / name}', source.as_uri()], check=True, capture_output=True, timeout=60)
 
@@ -55,7 +69,7 @@ def sheet(deck, n, cols, name, w, h, extra=()):
 
 
 if 'summary' in sys.argv:  # python3 docs/make_images.py summary  -> skip the slow contact sheets
-    sys.exit(print('wrote overview.png, test-runs.png'))
+    sys.exit(print('wrote overview and test-runs images (en, ko)'))
 sheet('assets/baseline.html', 12, 4, 'baseline-scenes.png', 400, 225)
 sheet('examples/voyager/deck.html', 18, 3, 'voyager-scenes.png', 528, 297, ['--beat', '99', '--gpu'])
 print('wrote', [p.name for p in sorted(IMG.glob('*.png'))])

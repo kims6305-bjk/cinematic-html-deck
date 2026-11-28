@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-![개요: 기준 모드와 자유 모드, 검증 스크립트 네 개](docs/images/overview.png)
+![개요: 기준 모드와 자유 모드, 검증 스크립트 네 개](docs/images/overview.ko.png)
 
 Claude Code, Hermes처럼 `SKILL.md`를 읽는 에이전트용 스킬입니다. 발표 자료를 **3D 장면으로 이루어진 HTML 파일
 하나**로 만듭니다. 자막이 단계별로 넘어가고, 장면은 셰이더 전환으로 바뀌며, 결과물은 Chrome에서 바로 열거나
@@ -44,7 +44,7 @@ mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스�
 [`brief.md`](examples/voyager/brief.md)는 틀의 빈칸 네 곳을 채운 것입니다. 만든 뒤 사람이 손대지 않았으므로
 결함도 그대로 있습니다. 2번 장면에서 고리가 제목 뒤를 지나갑니다.
 
-![같은 사실 목록으로 자유 모드를 두 번 실행한 결과: macOS 한 번, Windows 11 한 번](docs/images/test-runs.png)
+![같은 사실 목록으로 자유 모드를 두 번 실행한 결과: macOS 한 번, Windows 11 한 번](docs/images/test-runs.ko.png)
 
 그림의 숫자는 `docs/test-runs.json`에서 가져옵니다.
 
@@ -77,9 +77,11 @@ python3 scripts/deck_verify.py assets/baseline.html 12 --cinematic --out /tmp/sh
 
 ## 사용법
 
-에이전트에게 평소 말로 요청하면 됩니다. 모드는 두 가지입니다.
+에이전트에게 평소 말로 요청하면 됩니다. 모드는 두 가지이고, **자유 모드를 추천합니다.** 기준 모드는 함께 들어
+있는 시연용 덱에서 출발하기 때문에 그 덱의 엔진·모습·호흡이 결과물에 남습니다. 자유 모드는 내 사실 목록만
+가지고 시작합니다. 한 시간짜리 실행이 부담되거나 단계마다 직접 확인하고 싶을 때 기준 모드를 고르세요.
 
-### 기준 모드 — 기본값
+### 기준 모드 — 비용이 적음, 들어 있는 덱에서 출발
 
 > "이 보고서로 시네마틱 덱 만들어 줘. 10장, 월요일 회의용."
 
@@ -94,7 +96,7 @@ python3 scripts/deck_verify.py assets/baseline.html 12 --cinematic --out /tmp/sh
 `assets/baseline.html` 안의 엔진(렌더러, 셰이더 전환, 카메라 패럴랙스, 발표자 노트, 오버뷰, 키 조작)을 그대로
 쓰고 데이터와 장면 코드만 새로 씁니다.
 
-### 자유 모드 — 최고치를 원할 때
+### 자유 모드 — 추천
 
 > "자유 모드로. 자료는 이거야. 소리까지 넣어서 최고로 만들어 줘."
 

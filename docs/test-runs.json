@@ -27,8 +27,42 @@
     }
   ],
   "caveats": [
-    ["One run each", "Results differ from run to run. This is not a measurement of the legibility line or of the platforms."],
-    ["Use --gpu for heavy decks", "On Windows the autoplay check passed with --gpu and failed in software rendering."],
-    ["Not run", "mp4 recording on Windows, and anything on Linux. The sample in this repository is the Windows run."]
-  ]
+    [
+      "One run each",
+      "Results differ from run to run. This is not a measurement of the legibility line or of the platforms."
+    ],
+    [
+      "Use --gpu for heavy decks",
+      "On Windows the autoplay check passed with --gpu and failed in software rendering."
+    ],
+    [
+      "Not run",
+      "mp4 recording on Windows, and anything on Linux. The sample in this repository is the Windows run."
+    ]
+  ],
+  "ko": {
+    "note": "공개된 지시문(templates/free-mode-brief.md)과 같은 사실 목록(examples/voyager/facts.md)으로 자유 모드를 두 번 실행했습니다. 플랫폼마다 한 번입니다.",
+    "brief": [
+      "가독성 문장을 넣기 전",
+      "가독성 문장을 넣은 뒤"
+    ],
+    "seen": [
+      "4개 장면에서 선이 글자를 가로지름",
+      "2번 장면에서 고리가 글자 뒤를 지나감. 이름표 2개는 가리키는 표시가 너무 작아 안 보임"
+    ],
+    "caveats": [
+      [
+        "한 번씩 실행",
+        "결과는 실행마다 다릅니다. 가독성 문장이나 플랫폼의 효과를 잰 것이 아닙니다."
+      ],
+      [
+        "무거운 덱은 --gpu",
+        "Windows에서 자동재생 검사는 --gpu로 통과했고 소프트웨어 렌더에서는 실패했습니다."
+      ],
+      [
+        "실행하지 않은 것",
+        "Windows의 mp4 녹화, Linux 전체. 이 저장소의 샘플은 Windows 실행 결과입니다."
+      ]
+    ]
+  }
 }

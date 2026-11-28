@@ -15,6 +15,9 @@ Paths below are relative to this skill folder.
 
 ## Two modes
 
+Recommend free mode first. Baseline mode starts from the bundled demo deck, so that deck's look and pacing carry
+over into the result; offer it when the user wants the cheaper, step-by-step path.
+
 - **Baseline mode** (procedure below): reuse the engine in `assets/baseline.html`, replace its data and scene
   builders, and check the result step by step. Faster and cheaper.
 - **Free mode**: fix only a list of facts and let the model decide story, graphics, transitions and sound in one
