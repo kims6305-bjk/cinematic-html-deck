@@ -148,11 +148,15 @@ The scripts rely on a small contract every deck must expose — `?scene`, `?beat
 - A passing machine check means the deck renders and the numbers match. It does not mean the deck looks good. Sound
   cannot be checked by a model at all. Those verdicts stay with you.
 - Headless Chrome renders in software and is slow; timing-sensitive checks may need `--gpu` in a desktop session.
+  A heavy free-mode deck can exceed the 40-second limit per scene in `deck_verify.py`: check it a few scenes at a
+  time with `--start K`, and repeat a scene that times out with `--gpu`.
 - Scenes are composed for 16:9. In portrait on a phone, labels shrink or clip.
 - The bundled baseline loads three.js and fonts from a CDN. Decks you build for offline use inline the bundle in
   `assets/vendor/` and embed fonts.
-- Free mode results vary from run to run, and the brief in this repository was reworded for publication and has
-  not been re-run in this exact wording.
+- Free mode results vary from run to run. The published brief was run once from a fresh clone on macOS (Opus,
+  about 50 public facts, Korean): 91 minutes, a 16-scene 1.2 MB offline deck that passed every machine check. Visual
+  review still found lines crossing text in a few scenes. The legibility line in the brief was added after that
+  run and its effect has not been measured.
 
 ## For AI agents
 

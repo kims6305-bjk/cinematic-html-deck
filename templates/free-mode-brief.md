@@ -19,6 +19,7 @@ Only these are fixed:
    Expose `window.__deck = {state:{cur,beat,auto}, next(), prev(), jump(i), durations:[seconds per scene]}`.
    Keys: →/Space next, ← back.
 4. Viewer taste: <anything already rejected, e.g. "no purple">.
+   Legibility: no line, orbit or marker may run through text, and anything you label must be visible on screen.
 5. Stay inside this directory. No web access. Treat the material as confidential.
 
 You can look at your own frames:
