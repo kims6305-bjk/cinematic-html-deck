@@ -13,7 +13,7 @@ If the user needs an editable PPTX, this is the wrong skill.
 
 Paths below are relative to this skill folder.
 
-## Two modes
+## Three modes
 
 Recommend free mode first. Baseline mode starts from the bundled demo deck, so that deck's look and pacing carry
 over into the result; offer it when the user wants the cheaper, step-by-step path.
@@ -25,6 +25,11 @@ over into the result; offer it when the user wants the cheaper, step-by-step pat
   sound, or when baseline mode looks flat. How to launch and verify: `references/free-mode.md`; the brief is
   `templates/free-mode-brief.md`. A run takes roughly an hour and a noticeable share of a subscription's usage
   limit, so state the expected cost and get approval before starting.
+- **Simple mode** (new): for "just the key points". The model picks 3–5 key points and builds a summary scene,
+  one scene per point and a conclusion, no sound. Brief: `templates/simple-mode-brief.md` with `Look:` set to
+  `flat` (HTML/SVG), `3d` (one 3D element per scene) or `cinematic` (a 3D metaphor and moving camera per point).
+  Same runner and checks as free mode, at `--effort high`; 6–10 minutes for flat/3d, about 37 minutes for
+  cinematic. Details: `references/simple-mode.md`.
 
 ## Baseline engine
 
