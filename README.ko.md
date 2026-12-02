@@ -58,7 +58,8 @@ mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스�
 
 *같은 보이저 사실 목록으로 만든 심플 모드 `Look: 3d` 덱:
 [`examples/voyager-simple/3d/deck.html`](examples/voyager-simple/3d/deck.html). `flat` 판은
-[`examples/voyager-simple/flat/`](examples/voyager-simple/flat/deck.html)에 있습니다.*
+[`examples/voyager-simple/flat/`](examples/voyager-simple/flat/deck.html)에, `cinematic` 판은
+[`examples/voyager-simple/cinematic/`](examples/voyager-simple/cinematic/deck.html)에 있습니다.*
 
 **새 모드입니다.** 자유 모드가 짧은 영화라면 심플 모드는 짧은 요약입니다. 모델이 사실 목록에서 핵심 3~5개를 먼저
 고르고, 요약 1장·핵심마다 1장·결론 1장으로 6~7장면을 만듭니다. 소리는 없습니다. 모습은 세 가지입니다.

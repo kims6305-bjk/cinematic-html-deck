@@ -44,6 +44,7 @@ All runs used Opus at `high` effort with web tools off.
 | public, about 6 KB (Voyager) | 3d | 9.6 min | 6 | all passed |
 | internal, about 16 KB | flat | 8.4 min | 6 | all passed |
 | internal, about 16 KB | 3d | 8.4 min | 7 | render passed; autoplay ran 1.7 s long in two scenes; one number was rounded into a form not in the facts |
+| public, about 6 KB (Voyager) | cinematic | under 12 min (GPT-6.2 Astra via Codex CLI; the run also built a checker) | 5 | autoplay on time (100.4 s for 100 s planned), render 5/5 with `--gpu`, every number on screen found in the facts |
 | internal, about 16 KB | cinematic | 37 min | 6 | autoplay on time (146.0 s planned and measured), render 6/6 with `--gpu` (2 scenes timed out in software rendering), every number on screen found in the facts |
 
 The 3d failures led to two rules in the brief: no rounding or unit changes unless facts.md has that form, and each
@@ -51,7 +52,8 @@ scene's real autoplay time must match its `durations` entry within one second. T
 both rules, and it passed both checks. One run is not a measurement of the rules' effect.
 
 The Voyager samples in `examples/voyager-simple/` were made before the `cinematic` look and the two rules were
-added, so their `brief.md` files are an older version of the template. There is no public cinematic sample yet.
+added, so their `brief.md` files are an older version of the template. The `cinematic` sample in
+`examples/voyager-simple/cinematic/` uses the current template.
 
 ## Checks
 

@@ -59,7 +59,8 @@ The numbers in the picture come from `docs/test-runs.json`.
 ![The six scenes of the 3d simple-mode sample](docs/images/voyager-simple-3d.png)
 
 *Simple mode, `Look: 3d`, on the same Voyager facts: [`examples/voyager-simple/3d/deck.html`](examples/voyager-simple/3d/deck.html).
-A `flat` version is in [`examples/voyager-simple/flat/`](examples/voyager-simple/flat/deck.html).*
+A `flat` version is in [`examples/voyager-simple/flat/`](examples/voyager-simple/flat/deck.html) and a `cinematic` one in
+[`examples/voyager-simple/cinematic/`](examples/voyager-simple/cinematic/deck.html).*
 
 **New mode.** Free mode makes a short film; simple mode makes a short summary. The model picks the 3 to 5 key
 points the facts support and builds one scene for each, plus a summary and a conclusion — 6 or 7 scenes, no sound.
