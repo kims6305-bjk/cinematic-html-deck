@@ -9,7 +9,7 @@ tags: [presentation, three.js, html-deck, video, cinematic]
 Build a presentation that plays like a short film: every scene is a 3D space, captions advance in beats, scenes
 change through shader transitions, and the whole thing is one HTML file that opens in Chrome.
 Triggers: "cinematic deck", "3D moving presentation", "turn this into an HTML deck / video".
-If the user needs an editable PPTX, this is the wrong skill.
+Existing PPTX or Excel files work as input; the output is an HTML deck (and mp4).
 
 Paths below are relative to this skill folder.
 
