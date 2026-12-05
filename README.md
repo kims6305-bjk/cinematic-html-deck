@@ -33,7 +33,7 @@ both under control.
 | The deck shows figures that must not drift | Captures frames, reads them with OCR, compares numbers with the fact list in both directions | ✅ used (OCR script is macOS only) |
 | "Just the key points", fast | Simple mode: picks 3–5 key points, one scene each, in a `flat`, `3d` or `cinematic` look | ✅ 5 test runs (new) |
 | You need a video file | Records autoplay to mp4, 1600×900 at 30 fps | ✅ used on macOS |
-| The deck will be opened on a phone | Captures phone-sized frames; adds touch and rotate hints | ⚠️ screen size only, no real-device test |
+| The deck will be opened on a phone | Captures phone-sized frames; adds touch and rotate hints | ✅ displays correctly on real phones (tested by colleagues and other users) |
 | Turning an existing PPTX or Excel file into a deck | Feed in the file; its content is rebuilt as a cinematic deck | ✅ tested by colleagues and other users |
 | Windows or Linux | Chrome lookup and paths are handled | ✅ Windows 11: deck playback and mp4 recording work (tested by colleagues and other users). Baseline deck rendered 12/12; `--gpu` recommended for the autoplay check (software rendering can make scenes run late). Free mode ran once through Git Bash (see Limits). Linux not run |
 
