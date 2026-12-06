@@ -114,7 +114,7 @@ while [ "$attempt" -le "$MAX_RETRIES" ]; do
   rc=$?
   cp "$logfile" "$OUT.log" 2>/dev/null || true
 
-  if ! needs_fresh_continuation "$logfile" "$rc"; then
+  if ! needs_fresh_continuation "$logfile" "$rc" || [ "$attempt" -ge "$MAX_RETRIES" ]; then
     break
   fi
   attempt=$((attempt + 1))
@@ -130,7 +130,8 @@ verify_rc=0
 if [ "$VERIFY_AFTER" = "1" ] && [ -s "./deck.html" ]; then
   GPU_ARGS=""
   [ "$DECK_GPU" = "1" ] && GPU_ARGS="--gpu"
-  {
+  # Subshell, not { }: `exit` below must end only this block, not the runner (else .done is never written).
+  (
     echo "=== deck_verify (default) ==="
     SCENES="$(python3 - <<'PY'
 import re, pathlib
@@ -151,7 +152,7 @@ PY
     python3 "$SCRIPT_DIR/deck_autoplay.py" ./deck.html $GPU_ARGS
     v2=$?
     exit $((v1 != 0 || v2 != 0))
-  } > "$OUT.verify.log" 2>&1
+  ) > "$OUT.verify.log" 2>&1
   verify_rc=$?
 fi
 
