@@ -6,7 +6,7 @@
     font-family:"Pretendard","Apple SD Gothic Neo","Helvetica Neue",Arial,sans-serif;padding:44px 56px}
   h1{font-family:Georgia,"Noto Serif KR",serif;font-size:46px;margin:0 0 6px;letter-spacing:-.5px}
   .sub{font-size:21px;color:var(--mute);margin-bottom:26px}
-  .lanes{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .lanes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px}
   .lane{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:22px 26px 20px;border-top:8px solid var(--a)}
   .lane.b{border-top-color:var(--b)}
   .lane h2{margin:0 0 4px;font-size:29px} .lane .tag{font-size:17px;color:var(--mute);margin-bottom:14px}
@@ -16,6 +16,7 @@
   li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--a);color:#fff;
     font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;transform:translateY(3px)}
   .b li::before{background:var(--b)}
+  .lane.c{border-top-color:#1d4ed8} .c li::before{background:#1d4ed8} .rec.n{background:#1d4ed8}
   .rec{font-size:15px;font-weight:700;background:var(--b);color:#fff;border-radius:999px;padding:3px 12px;margin-left:10px;vertical-align:5px}
   code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:16.5px;background:#efeadf;padding:1px 6px;border-radius:5px}
   .foot{margin-top:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
@@ -43,6 +44,16 @@
       <li>격리된 폴더에서 한 번 실행(약 한 시간)</li>
       <li>모델이 엔진·장면·소리를 직접 만듦</li>
       <li>화면의 모든 숫자를 사실 목록과 대조</li>
+    </ol>
+  </div>
+  <div class="lane c">
+    <h2>심플 모드<span class="rec n">새 기능</span></h2><div class="tag">핵심 3~5개만 · flat, 3d, cinematic 중 선택</div>
+    <ol>
+      <li><code>facts.md</code>에서 핵심 3~5개를 고름</li>
+      <li>요약 1장, 핵심마다 1장, 결론 1장</li>
+      <li>모습 선택: <code>flat</code>, <code>3d</code>, <code>cinematic</code></li>
+      <li>같은 실행기, high 강도(6~40분)</li>
+      <li>검사는 자유 모드와 같음</li>
     </ol>
   </div>
 </div>

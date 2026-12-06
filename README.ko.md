@@ -2,7 +2,10 @@
 
 [English](README.md) | **한국어**
 
-![개요: 기준 모드와 자유 모드, 검증 스크립트 네 개](docs/images/overview.ko.png)
+> **새 기능:** 심플 모드 — 핵심 3~5개만 짧은 요약 덱으로, `flat`·`3d`·`cinematic` 세 가지 모습 중 하나로 만듭니다.
+> [심플 모드](#심플-모드--새로-추가) 참고.
+
+![개요: 기준·자유·심플 모드, 검증 스크립트 네 개](docs/images/overview.ko.png)
 
 Claude Code, Hermes처럼 `SKILL.md`를 읽는 에이전트용 스킬입니다. 발표 자료를 **3D 장면으로 이루어진 HTML 파일
 하나**로 만듭니다. 자막이 단계별로 넘어가고, 장면은 셰이더 전환으로 바뀌며, 결과물은 Chrome에서 바로 열거나
@@ -26,11 +29,13 @@ mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스�
 | 집중해서 보게 만들어야 하는 발표·사내 브리핑 | 들어 있는 엔진 위에 3D 장면 8~13장을 만들고 장면마다 물리 비유 하나를 둠 | ✅ 사용함 |
 | "할 수 있는 최고로", 소리까지 | 자유 모드: 사실만 고정하고 나머지는 모델에게 맡겨 길게 한 번 실행 | ✅ 덱 2건에 사용 |
 | 화면의 숫자가 원문과 달라지면 안 될 때 | 프레임을 캡처해 OCR로 읽고 사실 목록과 양방향 대조 | ✅ 사용함(OCR 스크립트는 macOS 전용) |
+| "요점만" 빠르게 | 심플 모드: 핵심 3~5개를 골라 장면 하나씩, `flat`·`3d`·`cinematic` 중 한 모습으로 | ✅ 시험 5회(새 기능) |
 | 영상 파일이 필요할 때 | 자동재생을 mp4로 녹화(1600×900, 30fps) | ✅ macOS에서 사용 |
-| 폰으로 열어 볼 덱 | 폰 크기 프레임 캡처, 터치·가로 회전 안내 추가 | ⚠️ 화면 크기만 흉내, 실기기 미확인 |
-| Windows·Linux | Chrome 탐색과 경로는 처리해 둠 | ⚠️ Windows 11: 기준 덱 12/12 렌더, 자동재생은 `--gpu`로 통과. 소프트웨어 렌더에서는 장면이 늦어져 자동재생 검사 실패. 자유 모드는 Git Bash로 한 번 실행(한계 항목 참고). mp4 녹화·Linux는 미실행 |
+| 폰으로 열어 볼 덱 | 폰 크기 프레임 캡처, 터치·가로 회전 안내 추가 | ✅ 실제 폰에서 정상 표시(회사 동료·다른 사용자 테스트) |
+| 기존 PPTX·엑셀로 덱 만들기 | 파일 내용을 넣으면 시네마틱 덱으로 다시 구성 | ✅ 회사 동료·다른 사용자 테스트 |
+| Windows·Linux | Chrome 탐색과 경로는 처리해 둠 | ✅ Windows 11: 덱 재생·mp4 녹화 동작(회사 동료·다른 사용자 테스트). 기준 덱 12/12 렌더, 자동재생 검사는 `--gpu` 권장(소프트웨어 렌더에서는 장면이 늦어질 수 있음). 자유 모드는 Git Bash로 한 번 실행(한계 항목 참고). Linux는 미실행 |
 
-맞지 않는 경우: 편집 가능한 PPTX, 차트 위주 보고서, 나중에 사람이 손으로 고쳐야 하는 덱.
+맞지 않는 경우: 차트 위주 보고서, 나중에 사람이 손으로 고쳐야 하는 덱.
 
 ## 자유 모드 샘플
 
@@ -47,6 +52,21 @@ mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스�
 ![같은 사실 목록으로 자유 모드를 두 번 실행한 결과: macOS 한 번, Windows 11 한 번](docs/images/test-runs.ko.png)
 
 그림의 숫자는 `docs/test-runs.json`에서 가져옵니다.
+
+## 심플 모드 — 새로 추가
+
+![3d 심플 모드 샘플의 6장면](docs/images/voyager-simple-3d.png)
+
+*같은 보이저 사실 목록으로 만든 심플 모드 `Look: 3d` 덱:
+[`examples/voyager-simple/3d/deck.html`](examples/voyager-simple/3d/deck.html). `flat` 판은
+[`examples/voyager-simple/flat/`](examples/voyager-simple/flat/deck.html)에, `cinematic` 판은
+[`examples/voyager-simple/cinematic/`](examples/voyager-simple/cinematic/deck.html)에 있습니다.*
+
+**새 모드입니다.** 자유 모드가 짧은 영화라면 심플 모드는 짧은 요약입니다. 모델이 사실 목록에서 핵심 3~5개를 먼저
+고르고, 요약 1장·핵심마다 1장·결론 1장으로 6~7장면을 만듭니다. 소리는 없습니다. 모습은 세 가지입니다.
+`flat`(HTML·SVG 차트, 약 6~8분), `3d`(장면마다 숫자를 보여 주는 3D 요소 하나, 약 8~10분), `cinematic`(핵심마다
+3D 비유 장면과 움직이는 카메라, 지금까지 한 번 돌려 약 37분). 자세한 내용과 시험 결과:
+[`references/simple-mode.md`](references/simple-mode.md).
 
 ## 준비물
 
@@ -77,9 +97,10 @@ python3 scripts/deck_verify.py assets/baseline.html 12 --cinematic --out /tmp/sh
 
 ## 사용법
 
-에이전트에게 평소 말로 요청하면 됩니다. 모드는 두 가지이고, **자유 모드를 추천합니다.** 기준 모드는 함께 들어
+에이전트에게 평소 말로 요청하면 됩니다. 모드는 세 가지이고, **자유 모드를 추천합니다.** 기준 모드는 함께 들어
 있는 시연용 덱에서 출발하기 때문에 그 덱의 엔진·모습·호흡이 결과물에 남습니다. 자유 모드는 내 사실 목록만
-가지고 시작합니다. 한 시간짜리 실행이 부담되거나 단계마다 직접 확인하고 싶을 때 기준 모드를 고르세요.
+가지고 시작합니다. 한 시간짜리 실행이 부담되거나 단계마다 직접 확인하고 싶을 때 기준 모드를, 보는 사람이 볼거리보다 요점을 원할 때
+새 심플 모드를 고르세요.
 
 ### 기준 모드 — 비용이 적음, 들어 있는 덱에서 출발
 
@@ -140,6 +161,15 @@ python3 scripts/deck_verify.py assets/baseline.html 12 --cinematic --out /tmp/sh
 `hermes`, 커스텀 `claude`)로 실행하려면 [`references/local-models.md`](references/local-models.md)와
 `scripts/run_local_mode.sh`를 참고하세요.
 
+### 심플 모드 — 빠르게, 요점만
+
+> "심플 모드, 3d로. 이 보고서에서 중요한 서너 가지만."
+
+자유 모드 지시문 대신 [`templates/simple-mode-brief.md`](templates/simple-mode-brief.md)를 채우고 `Look:`에
+`flat`·`3d`·`cinematic` 중 하나를 적은 뒤, 같은 방법으로 `--effort high`를 주어 실행합니다. 검사도 같습니다.
+`3d`가 슬라이드처럼 보이는데 자유 모드까지는 필요 없을 때 `cinematic`을 고르세요.
+자세한 내용: [`references/simple-mode.md`](references/simple-mode.md).
+
 ### 덱 재생
 
 HTML을 Chrome에서 엽니다. `→`/`Space` 다음, `←` 이전, `N` 발표자 노트, `O` 오버뷰, `A` 자동재생, `F` 전체화면.
@@ -155,7 +185,7 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 [--seconds 60] [--size 1600x900] [--gpu]` | 자동재생 mp4(ffmpeg 필요) |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | 교정용으로 자막·노트 추출 |
 | `swift scripts/ocr.swift shot_*.png` | 캡처에서 글자와 위치 읽기(macOS) |
-| `bash scripts/run_free_mode.sh brief.md lane [model]` | 자유 모드 한 번 실행. `lane.log`, `lane.err`, `lane.done` 생성 |
+| `bash scripts/run_free_mode.sh brief.md lane [model]` | 자유 모드·심플 모드 한 번 실행. `lane.log`, `lane.err`, `lane.done` 생성 |
 | `bash scripts/run_local_mode.sh brief.md lane [dsh\|hermes\|claude]` | 로컬 모델용 자유 모드 러너(새 세션 재시도 및 외부 자동 검증 포함) |
 
 스크립트는 덱이 지켜야 하는 작은 규약(`?scene`, `?beat`, `?seek`, `?auto`, `window.__deck`)에 의존합니다.

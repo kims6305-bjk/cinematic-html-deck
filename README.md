@@ -2,7 +2,10 @@
 
 **English** | [한국어](README.ko.md)
 
-![Overview: baseline mode and free mode, with the four verification scripts](docs/images/overview.png)
+> **New:** simple mode — the 3 to 5 key points as a short summary deck, in a `flat`, `3d` or `cinematic` look.
+> See [Simple mode](#simple-mode--new).
+
+![Overview: baseline, free and simple mode, with the four verification scripts](docs/images/overview.png)
 
 An agent skill for Claude Code, Hermes and other agents that read a `SKILL.md`. It makes a presentation as **one
 HTML file of 3D scenes** — captions advance in beats, scenes change through shader transitions, and the result
@@ -28,11 +31,13 @@ both under control.
 | A talk or internal briefing that should hold attention | Builds 8–13 3D scenes on the bundled engine, each around one physical metaphor | ✅ used |
 | "Make it as good as you possibly can", with sound | Free mode: fixes the facts, leaves the rest to the model in one long run | ✅ used on two decks |
 | The deck shows figures that must not drift | Captures frames, reads them with OCR, compares numbers with the fact list in both directions | ✅ used (OCR script is macOS only) |
+| "Just the key points", fast | Simple mode: picks 3–5 key points, one scene each, in a `flat`, `3d` or `cinematic` look | ✅ 5 test runs (new) |
 | You need a video file | Records autoplay to mp4, 1600×900 at 30 fps | ✅ used on macOS |
-| The deck will be opened on a phone | Captures phone-sized frames; adds touch and rotate hints | ⚠️ screen size only, no real-device test |
-| Windows or Linux | Chrome lookup and paths are handled | ⚠️ Windows 11: baseline deck rendered 12/12 and autoplay passed with `--gpu`; in software rendering scenes ran late and the autoplay check failed. Free mode ran once through Git Bash (see Limits). mp4 recording and Linux not run |
+| The deck will be opened on a phone | Captures phone-sized frames; adds touch and rotate hints | ✅ displays correctly on real phones (tested by colleagues and other users) |
+| Turning an existing PPTX or Excel file into a deck | Feed in the file; its content is rebuilt as a cinematic deck | ✅ tested by colleagues and other users |
+| Windows or Linux | Chrome lookup and paths are handled | ✅ Windows 11: deck playback and mp4 recording work (tested by colleagues and other users). Baseline deck rendered 12/12; `--gpu` recommended for the autoplay check (software rendering can make scenes run late). Free mode ran once through Git Bash (see Limits). Linux not run |
 
-Not a fit: editable PPTX, chart-first reports, or decks that people must edit by hand afterwards.
+Not a fit: chart-first reports, or decks that people must edit by hand afterwards.
 
 ## A free-mode sample
 
@@ -49,6 +54,20 @@ afterwards, so its flaws are still in it: in scene 2 the rings run behind the he
 ![Two free-mode runs on the same fact list, one on macOS and one on Windows 11](docs/images/test-runs.png)
 
 The numbers in the picture come from `docs/test-runs.json`.
+
+## Simple mode — new
+
+![The six scenes of the 3d simple-mode sample](docs/images/voyager-simple-3d.png)
+
+*Simple mode, `Look: 3d`, on the same Voyager facts: [`examples/voyager-simple/3d/deck.html`](examples/voyager-simple/3d/deck.html).
+A `flat` version is in [`examples/voyager-simple/flat/`](examples/voyager-simple/flat/deck.html) and a `cinematic` one in
+[`examples/voyager-simple/cinematic/`](examples/voyager-simple/cinematic/deck.html).*
+
+**New mode.** Free mode makes a short film; simple mode makes a short summary. The model picks the 3 to 5 key
+points the facts support and builds one scene for each, plus a summary and a conclusion — 6 or 7 scenes, no sound.
+It has three looks: `flat` (HTML and SVG charts, about 6–8 min), `3d` (one 3D element per scene that shows the
+number, about 8–10 min) and `cinematic` (each key point as a 3D metaphor with a moving camera, about 37 min in the
+one run so far). Details and test runs: [`references/simple-mode.md`](references/simple-mode.md).
 
 ## Requirements
 
@@ -79,9 +98,10 @@ python3 scripts/deck_verify.py assets/baseline.html 12 --cinematic --out /tmp/sh
 
 ## How to use it
 
-Ask your agent in plain language. The skill has two modes. **Free mode is the recommended one.** Baseline mode
+Ask your agent in plain language. The skill has three modes. **Free mode is the recommended one.** Baseline mode
 starts from the bundled demo deck, so that deck's engine, look and pacing carry over into yours; free mode starts
-from your facts alone. Choose baseline mode when an hour-long run costs too much or you want to approve each step.
+from your facts alone. Choose baseline mode when an hour-long run costs too much or you want to approve each step, and the new simple
+mode when the viewer wants the key points rather than a show.
 
 ### Baseline mode — cheaper, starts from the bundled deck
 
@@ -143,6 +163,15 @@ Details: [`references/free-mode.md`](references/free-mode.md). For local 27B–3
 endpoints (`dsh`, `hermes`, or custom `claude`), see [`references/local-models.md`](references/local-models.md)
 and `scripts/run_local_mode.sh`.
 
+### Simple mode — quick, the key points only
+
+> "Simple mode, 3d look. Just the three or four things that matter in this report."
+
+Fill [`templates/simple-mode-brief.md`](templates/simple-mode-brief.md) instead of the free-mode brief, set
+`Look:` to `flat`, `3d` or `cinematic`, and launch it the same way with `--effort high`. The checks are the same.
+Choose `cinematic` when `3d` looks too much like slides but a full free-mode run is more than you need.
+See [`references/simple-mode.md`](references/simple-mode.md).
+
 ### Playing a deck
 
 Open the HTML in Chrome. `→`/`Space` next, `←` back, `N` speaker notes, `O` overview, `A` autoplay, `F` fullscreen.
@@ -158,7 +187,7 @@ URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 [--seconds 60] [--size 1600x900] [--gpu]` | mp4 of the autoplay (needs ffmpeg) |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | Captions and notes extracted for proofreading |
 | `swift scripts/ocr.swift shot_*.png` | Text and positions read from screenshots (macOS) |
-| `bash scripts/run_free_mode.sh brief.md lane [model]` | One free-mode run; writes `lane.log`, `lane.err`, `lane.done` |
+| `bash scripts/run_free_mode.sh brief.md lane [model]` | One free-mode or simple-mode run; writes `lane.log`, `lane.err`, `lane.done` |
 | `bash scripts/run_local_mode.sh brief.md lane [dsh\|hermes\|claude]` | Local-model free-mode runner with fresh-session retries and external verify |
 
 The scripts rely on a small contract every deck must expose — `?scene`, `?beat`, `?seek`, `?auto` and
