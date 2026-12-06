@@ -157,7 +157,9 @@ python3 scripts/deck_verify.py assets/baseline.html 12 --cinematic --out /tmp/sh
 > `--permission-mode bypassPermissions`로 CLI를 실행합니다. 건드려도 되는 것만 들어 있는 폴더에서만 돌리세요.
 > 기밀 자료라면 위 명령처럼 웹 도구를 끕니다.
 
-자세한 내용: [`references/free-mode.md`](references/free-mode.md).
+자세한 내용: [`references/free-mode.md`](references/free-mode.md). OpenAI 호환 로컬 27B–32B 모델(`dsh`,
+`hermes`, 커스텀 `claude`)로 실행하려면 [`references/local-models.md`](references/local-models.md)와
+`scripts/run_local_mode.sh`를 참고하세요.
 
 ### 심플 모드 — 빠르게, 요점만
 
@@ -184,6 +186,7 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `python3 scripts/cues_to_md.py scenes.js out.md` | 교정용으로 자막·노트 추출 |
 | `swift scripts/ocr.swift shot_*.png` | 캡처에서 글자와 위치 읽기(macOS) |
 | `bash scripts/run_free_mode.sh brief.md lane [model]` | 자유 모드·심플 모드 한 번 실행. `lane.log`, `lane.err`, `lane.done` 생성 |
+| `bash scripts/run_local_mode.sh brief.md lane [dsh\|hermes\|claude]` | 로컬 모델용 자유 모드 러너(새 세션 재시도 및 외부 자동 검증 포함) |
 
 스크립트는 덱이 지켜야 하는 작은 규약(`?scene`, `?beat`, `?seek`, `?auto`, `window.__deck`)에 의존합니다.
 규약은 [`SKILL.md`](SKILL.md)에 적혀 있습니다.
