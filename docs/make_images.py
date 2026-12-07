@@ -71,5 +71,5 @@ def sheet(deck, n, cols, name, w, h, extra=()):
 if 'summary' in sys.argv:  # python3 docs/make_images.py summary  -> skip the slow contact sheets
     sys.exit(print('wrote overview and test-runs images (en, ko)'))
 sheet('assets/baseline.html', 12, 4, 'baseline-scenes.png', 400, 225)
-sheet('examples/voyager/deck.html', 18, 3, 'voyager-scenes.png', 528, 297, ['--beat', '99', '--gpu'])
+sheet('examples/voyager/deck.html', 16, 4, 'voyager-scenes.png', 528, 297, ['--beat', '99', '--gpu'])
 print('wrote', [p.name for p in sorted(IMG.glob('*.png'))])

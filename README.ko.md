@@ -39,15 +39,19 @@ mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스�
 
 ## 자유 모드 샘플
 
-![자유 모드 샘플 덱의 18장면](docs/images/voyager-scenes.png)
+![자유 모드 샘플 덱의 16장면](docs/images/voyager-scenes.png)
 
 *보이저 탐사선을 다룬 한국어 덱 [`examples/voyager/deck.html`](examples/voyager/deck.html)의 장면별 마지막
-프레임입니다. GitHub에서는 HTML이 소스로 보이므로, 파일을 내려받아 Chrome에서 여세요.*
+프레임입니다. GitHub에서는 HTML이 소스로 보이므로, 파일을 내려받아 Chrome에서 열거나 온라인으로 재생하세요:
+[한국어](https://kims6305-bjk.github.io/demo/voyager.html) · [English](https://kims6305-bjk.github.io/demo/voyager-en.html).*
 
 같은 폴더에 있는 입력 두 개로 자유 모드를 한 번 돌려 만들었습니다. 사실 목록
 [`facts.md`](examples/voyager/facts.md)는 NASA 공개 임무 페이지의 수치이고, 지시문
 [`brief.md`](examples/voyager/brief.md)는 틀의 빈칸 네 곳을 채운 것입니다. 만든 뒤 사람이 손대지 않았으므로
-결함도 그대로 있습니다. 2번 장면에서 고리가 제목 뒤를 지나갑니다.
+결함도 그대로 있습니다. 6번·9번 장면에서 궤도선과 자기력선이 제목 뒤를 지나갑니다.
+
+[`deck.en.html`](examples/voyager/deck.en.html)은 같은 덱의 자막만 영어로 옮긴 판입니다. 장면·타이밍·시각 요소는
+그대로이고, 자막의 숫자는 렌더된 화면을 OCR로 읽어 모두 대조했습니다.
 
 ![같은 사실 목록으로 자유 모드를 두 번 실행한 결과: macOS 한 번, Windows 11 한 번](docs/images/test-runs.ko.png)
 

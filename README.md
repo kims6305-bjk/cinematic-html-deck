@@ -41,15 +41,19 @@ Not a fit: chart-first reports, or decks that people must edit by hand afterward
 
 ## A free-mode sample
 
-![The 18 scenes of the free-mode sample deck](docs/images/voyager-scenes.png)
+![The 16 scenes of the free-mode sample deck](docs/images/voyager-scenes.png)
 
 *The last frame of each scene of [`examples/voyager/deck.html`](examples/voyager/deck.html), a Korean deck about the
-Voyager spacecraft. GitHub shows HTML as source, so download the file and open it in Chrome.*
+Voyager spacecraft. GitHub shows HTML as source, so download the file and open it in Chrome, or play it online:
+[Korean](https://kims6305-bjk.github.io/demo/voyager.html) · [English](https://kims6305-bjk.github.io/demo/voyager-en.html).*
 
 One free-mode run made it from the two inputs in the same folder: the fact list
 [`facts.md`](examples/voyager/facts.md), with figures from NASA's public mission pages, and the brief
 [`brief.md`](examples/voyager/brief.md), which is the template with its four blanks filled. Nobody edited the deck
-afterwards, so its flaws are still in it: in scene 2 the rings run behind the headline.
+afterwards, so its flaws are still in it: in scenes 6 and 9 orbit and field lines run behind the headline.
+
+[`deck.en.html`](examples/voyager/deck.en.html) is the same deck with its captions translated to English; scenes,
+timing and visuals are unchanged, and every number in the captions was checked against the rendered frames by OCR.
 
 ![Two free-mode runs on the same fact list, one on macOS and one on Windows 11](docs/images/test-runs.png)
 
