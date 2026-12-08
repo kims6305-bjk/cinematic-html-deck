@@ -43,7 +43,7 @@ src = (ROOT / 'scripts/deck_verify.py').read_text(encoding='utf-8')
 ns = {}
 exec(src[src.index('import os, shutil'):src.index('ap = argparse')], ns)
 with tempfile.TemporaryDirectory() as tmp:
-    jobs = [(IMG / 'overview.html', '1600,660', 'overview.png'), (IMG / 'overview.ko.html', '1600,660', 'overview.ko.png')]
+    jobs = [(IMG / 'overview.html', '1600,744', 'overview.png'), (IMG / 'overview.ko.html', '1600,656', 'overview.ko.png')]
     for lang, name in (('en', 'test-runs.png'), ('ko', 'test-runs.ko.png')):
         filled = Path(tmp) / f'{lang}.html'
         filled.write_text(summary(lang), encoding='utf-8')

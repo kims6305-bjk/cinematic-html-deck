@@ -2,10 +2,10 @@
 
 **English** | [한국어](README.ko.md)
 
-> **New:** simple mode — the 3 to 5 key points as a short summary deck, in a `flat`, `3d` or `cinematic` look.
-> See [Simple mode](#simple-mode--new).
+> **New:** promo macro mode — one web-app screenshot becomes an 8-second product shot, scored blind against your best
+> version. See [Promo macro mode](#promo-macro-mode--new).
 
-![Overview: baseline, free and simple mode, with the four verification scripts](docs/images/overview.png)
+![Overview: baseline, free, simple and promo macro mode, with the four verification scripts](docs/images/overview.png)
 
 An agent skill for Claude Code, Hermes and other agents that read a `SKILL.md`. It makes a presentation as **one
 HTML file of 3D scenes** — captions advance in beats, scenes change through shader transitions, and the result
