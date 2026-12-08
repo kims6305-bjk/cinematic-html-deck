@@ -73,6 +73,20 @@ It has three looks: `flat` (HTML and SVG charts, about 6–8 min), `3d` (one 3D 
 number, about 8–10 min) and `cinematic` (each key point as a 3D metaphor with a moving camera, about 37 min in the
 one run so far). Details and test runs: [`references/simple-mode.md`](references/simple-mode.md).
 
+## Promo macro mode — new
+
+| Macro (0.4 s) | Wide (7.6 s) |
+|---|---|
+| ![Macro on the virtual LCD subpixels](docs/images/promo-sample-macro.jpg) | ![Pull-back to the tilted wide frame](docs/images/promo-sample.jpg) |
+
+*8-second product shot made from one screenshot of [AI떡밥](https://aitteokbap.vercel.app/), a Korean daily AI-news
+digest: [`examples/promo/sample-small.mp4`](examples/promo/sample-small.mp4).*
+
+One screenshot of a web app → a camera on the subpixels of a virtual LCD → a pull-back to the wide frame, recorded
+to mp4. Each new version is scored blind against your current best one (the champion) by a vision model, at least
+three judgments per round, and only a version that wins is promoted. Calibrate your judge first with the bundled
+sheet. Procedure, scoring rules and pitfalls: [`references/promo-macro.md`](references/promo-macro.md).
+
 ## Requirements
 
 - An agent that loads skills (Claude Code, Hermes, …)
@@ -189,6 +203,8 @@ URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
 | `python3 scripts/deck_autoplay.py DECK.html [--gpu]` | Plays `?auto=1` in real time; scenes in order, on time, stops at the end |
 | `python3 scripts/mobile_shots.py DECK.html OUT_DIR scene [scene …]` | Portrait 412×915 and landscape 915×412 frames |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 [--seconds 60] [--size 1600x900] [--gpu]` | mp4 of the autoplay (needs ffmpeg) |
+| `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --seconds 8 [--fps 30]` | Virtual clock: exact frames and length even on slow renders |
+| `python3 scripts/promo/qc.py check\|log\|promote …` | Promo quality loop: hard gates, blind sheet vs champion, win rates, promotion |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | Captions and notes extracted for proofreading |
 | `swift scripts/ocr.swift shot_*.png` | Text and positions read from screenshots (macOS) |
 | `bash scripts/run_free_mode.sh brief.md lane [model]` | One free-mode or simple-mode run; writes `lane.log`, `lane.err`, `lane.done` |

@@ -13,7 +13,7 @@ Existing PPTX or Excel files work as input; the output is an HTML deck (and mp4)
 
 Paths below are relative to this skill folder.
 
-## Three modes
+## Modes
 
 Recommend free mode first. Baseline mode starts from the bundled demo deck, so that deck's look and pacing carry
 over into the result; offer it when the user wants the cheaper, step-by-step path.
@@ -30,6 +30,9 @@ over into the result; offer it when the user wants the cheaper, step-by-step pat
   `flat` (HTML/SVG), `3d` (one 3D element per scene) or `cinematic` (a 3D metaphor and moving camera per point).
   Same runner and checks as free mode, at `--effort high`; 6–10 minutes for flat/3d, about 37 minutes for
   cinematic. Details: `references/simple-mode.md`.
+- **Promo macro mode** (new): one web-app screenshot → subpixel macro on a virtual LCD → pull-back, 8 s mp4.
+  Score every version blind against the project's champion with `scripts/promo/qc.py` (≥3 judgments, promote
+  only on a win) and report the score table; never call it done without one. `references/promo-macro.md`.
 
 ## Baseline engine
 

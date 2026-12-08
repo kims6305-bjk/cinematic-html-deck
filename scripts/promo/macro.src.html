@@ -1,0 +1,146 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>macro promo</title>
+<style>html,body{margin:0;height:100%;background:#050607;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<script>/*VENDOR*/</script>
+<script>
+// Macro product shot: screenshot on a virtual LCD, shot up close with lens DoF.
+// Clock = performance.now (deck_record --vt steps it). ?t=S renders one still at S seconds.
+const { THREE } = DeckVendor;
+const Q = new URLSearchParams(location.search);
+const STILL = Q.has('t') ? +Q.get('t') : null;
+const DUR = 8;                                  // seconds; loops
+const W = innerWidth, H = innerHeight;
+
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+document.body.appendChild(renderer.domElement);
+
+const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
+rt.depthTexture = new THREE.DepthTexture(W, H);
+const NEAR = 0.002, FAR = 30;
+const cam = new THREE.PerspectiveCamera(30, W / H, NEAR, FAR);
+const scene = new THREE.Scene();
+{ const c = document.createElement('canvas'); c.width = c.height = 512;            // studio backdrop
+  const g = c.getContext('2d'), r = g.createRadialGradient(256, 230, 10, 256, 256, 360);
+  r.addColorStop(0, '#3a3f4a'); r.addColorStop(1, '#040506'); g.fillStyle = r; g.fillRect(0, 0, 512, 512);
+  scene.background = new THREE.CanvasTexture(c); scene.background.colorSpace = THREE.SRGBColorSpace; }
+
+// --- display: bezel + LCD plane (1.6 x 1.0 units, 16:10) ---
+const SW = 1.6, SH = 1.0;
+const bezel = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.06, SH + 0.06, 0.04),
+  new THREE.MeshBasicMaterial({ color: 0x3a3d44 }));
+bezel.position.z = -0.021; scene.add(bezel);
+
+let LCD = [];
+const img = new Image();
+img.onload = start; img.src = '__IMG__';
+
+function start() {
+  const tex = new THREE.Texture(img);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  tex.minFilter = THREE.LinearMipmapLinearFilter; tex.needsUpdate = true;
+  const lcd = new THREE.ShaderMaterial({
+    uniforms: { map: { value: tex }, texSize: { value: new THREE.Vector2(img.width, img.height) }, mirror: { value: 0 }, sweep: { value: -1 } },
+    vertexShader: `varying vec2 vUv; varying vec3 vW;
+      void main(){ vUv=uv; vW=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }`,
+    fragmentShader: `uniform sampler2D map; uniform vec2 texSize; uniform float mirror, sweep; varying vec2 vUv; varying vec3 vW;
+      void main(){
+        vec2 px = vUv*texSize;
+        vec3 c = texture2D(map, (floor(px)+.5)/texSize).rgb;      // one texel = one LCD pixel
+        vec3 smooth_c = texture2D(map, vUv).rgb;
+        float fx = fract(px.x)*3.;                                 // RGB stripe
+        vec3 m = vec3(smoothstep(.15,.3,fx)*smoothstep(1.,.85,fx),
+                      smoothstep(1.15,1.3,fx)*smoothstep(2.,1.85,fx),
+                      smoothstep(2.15,2.3,fx)*smoothstep(3.,2.85,fx));
+        m *= smoothstep(.0,.08,fract(px.y))*smoothstep(1.,.92,fract(px.y));   // row gap
+        float w = max(fwidth(px.x), fwidth(px.y));                 // texels per screen px
+        float k = smoothstep(.3,.08,w);                           // anti-shimmer: mask only when magnified
+        vec3 col = mix(smooth_c, c*m*2.6, k);
+        vec3 V = normalize(cameraPosition - vW);                   // glass sheen
+        float sheen = pow(max(0., 1.-abs(dot(V, normalize(vec3(.4,.6,.7)))-.55)*3.), 6.)*.03;
+        float band = exp(-pow((vUv.x*.8 + vUv.y*.5 - sweep)*5., 2.));   // softbox reflection sweeping across glass
+        col += sheen + band*.12*vec3(.95,.98,1.);
+        if (mirror > .5) col *= .08 * pow(1. - vUv.y, 5.);          // floor reflection fades downward
+        gl_FragColor = vec4(col, 1.);
+        #include <colorspace_fragment>
+      }`,
+  });
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), lcd));
+  LCD = [lcd];
+  const refl = lcd.clone(); refl.uniforms.map.value = tex; refl.uniforms.mirror.value = 1; LCD.push(refl);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), refl);
+  m.scale.y = -1; m.position.y = -SH - 0.08; scene.add(m);
+  requestAnimationFrame(frame);
+}
+
+// --- post: DoF gather + vignette + grain ---
+const post = new THREE.ShaderMaterial({
+  uniforms: { tCol: { value: rt.texture }, tDep: { value: rt.depthTexture }, res: { value: new THREE.Vector2(W, H) },
+              focus: { value: 1 }, ap: { value: 20 }, t: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader: `uniform sampler2D tCol,tDep; uniform vec2 res; uniform float focus,ap,t; varying vec2 vUv;
+    const float N=${NEAR.toFixed(4)}, F=${FAR.toFixed(1)};
+    float lin(float d){ return N*F/(F-d*(F-N)); }
+    float coc(vec2 uv){ float z=lin(texture2D(tDep,uv).r); return clamp(ap*abs(1.-focus/z),0.,16.); }
+    void main(){
+      float c0 = coc(vUv); vec3 acc = vec3(0.); float wsum = 0.;
+      for(int i=0;i<48;i++){                                       // golden-angle disc
+        float r = sqrt(float(i)+.5)/sqrt(48.)*c0; float a = float(i)*2.39996;
+        vec2 uv = vUv + vec2(cos(a),sin(a))*r/res;
+        float w = smoothstep(0., 1., coc(uv) - r + 1.);            // sample must be blurry enough to reach us
+        acc += texture2D(tCol,uv).rgb*w; wsum += w;
+      }
+      vec3 col = wsum>0. ? acc/wsum : texture2D(tCol,vUv).rgb;
+      vec3 glow = vec3(0.);
+      for(int i=0;i<24;i++){                                       // wide, cheap bloom from highlights only
+        float r = sqrt(float(i)+.5)/sqrt(24.)*28.; float a = float(i)*2.39996;
+        vec3 s = texture2D(tCol, vUv + vec2(cos(a),sin(a))*r/res).rgb;
+        glow += max(s - .96, 0.);
+      }
+      col += glow/24.*6.;          // only near-clipped pixels bloom; white pages stay crisp
+      float L = dot(col, vec3(.299,.587,.114));
+      col *= mix(vec3(.90,.98,1.08), vec3(1.04,1.,.95), smoothstep(.1,.8,L));   // teal shadows, warm highlights
+      col *= 1. - .35*pow(length(vUv-.5)*1.3, 2.5);               // vignette
+      col += (fract(sin(dot(vUv*res+t*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.015;   // grain
+      gl_FragColor = vec4(col,1.);
+      #include <colorspace_fragment>
+    }`,
+  depthTest: false,
+});
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post);
+const postScene = new THREE.Scene(); postScene.add(quad);
+const postCam = new THREE.Camera();
+
+// --- shot: keyframes [time, camPos, lookAt(=focus point), aperture] ; uv→world: x=(u-.5)*SW, y=(v-.5)*SH
+const P = (u, v) => [(u - .5) * SW, (v - .5) * SH, 0];
+const head = P(...__FOCUS__);                    // macro focus point (uv of the hero text), set by build.py
+const KEYS = [
+  [0.0, [head[0] - .05, head[1] - .035, .085], head, 26],              // macro: subpixels AND a readable word
+  [2.6, [head[0] + .06, head[1] - .05, .17], [head[0] + .07, head[1], 0], 22],
+  [6.0, [.46, .0, 1.18], P(.43, .54), 50],                            // land on the hero section, steep tilt = DoF falloff
+  [8.0, [.4, -.03, 1.08], P(.42, .53), 50],
+];
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+function shot(s) {
+  let i = 0; while (i < KEYS.length - 2 && s > KEYS[i + 1][0]) i++;
+  const [t0, p0, l0, a0] = KEYS[i], [t1, p1, l1, a1] = KEYS[i + 1];
+  const k = ease(Math.min(1, Math.max(0, (s - t0) / (t1 - t0))));
+  return { pos: lerp3(p0, p1, k), look: lerp3(l0, l1, k), ap: a0 + (a1 - a0) * k };
+}
+
+const T0 = performance.now();
+function frame() {
+  const s = STILL ?? ((performance.now() - T0) / 1000) % DUR;
+  const { pos, look, ap } = shot(s);
+  cam.position.set(...pos); cam.lookAt(...look);
+  post.uniforms.focus.value = cam.position.distanceTo(new THREE.Vector3(...look));
+  post.uniforms.ap.value = ap; post.uniforms.t.value = s;
+  for (const m of LCD) m.uniforms.sweep.value = -0.6 + 2.5 * Math.min(1, Math.max(0, (s - 4.5) / 3.5));   // sweep only in the wide shot
+  renderer.setRenderTarget(rt); renderer.render(scene, cam);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  window.__ready = true;
+  if (STILL === null) requestAnimationFrame(frame);
+}
+</script></body></html>

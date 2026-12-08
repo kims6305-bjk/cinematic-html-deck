@@ -2,3 +2,4 @@ __pycache__/
 .venv/
 shots/
 *.mp4
+!examples/promo/sample-small.mp4

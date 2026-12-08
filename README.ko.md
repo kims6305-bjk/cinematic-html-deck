@@ -72,6 +72,20 @@ mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스�
 3D 비유 장면과 움직이는 카메라, 지금까지 한 번 돌려 약 37분). 자세한 내용과 시험 결과:
 [`references/simple-mode.md`](references/simple-mode.md).
 
+## 홍보영상 접사 모드 — 새로 추가
+
+| 접사 (0.4초) | 와이드 (7.6초) |
+|---|---|
+| ![가상 LCD 서브픽셀 접사](docs/images/promo-sample-macro.jpg) | ![기울인 와이드로 풀백](docs/images/promo-sample.jpg) |
+
+*매일 AI 소식을 모아 주는 [AI떡밥](https://aitteokbap.vercel.app/) 화면 한 장으로 만든 8초 제품샷:
+[`examples/promo/sample-small.mp4`](examples/promo/sample-small.mp4).*
+
+웹앱 화면 한 장을 가상 LCD 위에 띄우고, 서브픽셀 접사에서 와이드로 빠지는 카메라를 mp4로 녹화합니다. 새 판은
+지금까지 이긴 판(챔피언)과 나란히 놓고 vision 모델이 블라인드로 판정합니다. 라운드당 3회 이상 판정하고, 이긴 판만
+승격합니다. 판정 모델은 동봉한 보정 시트로 먼저 확인합니다. 절차·점수 규칙·함정:
+[`references/promo-macro.md`](references/promo-macro.md).
+
 ## 준비물
 
 - 스킬을 읽는 에이전트(Claude Code, Hermes 등)
@@ -187,6 +201,8 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `python3 scripts/deck_autoplay.py DECK.html [--gpu]` | `?auto=1`을 실시간으로 재생. 순서, 장면별 시간, 끝에서 멈추는지 확인 |
 | `python3 scripts/mobile_shots.py DECK.html OUT_DIR scene [scene …]` | 세로 412×915, 가로 915×412 프레임 |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 [--seconds 60] [--size 1600x900] [--gpu]` | 자동재생 mp4(ffmpeg 필요) |
+| `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --seconds 8 [--fps 30]` | 가상 시계로 녹화. 렌더가 느려도 프레임·길이가 정확 |
+| `python3 scripts/promo/qc.py check\|log\|promote …` | 홍보영상 퀄 루프: 하드 게이트, 챔피언 대비 블라인드 시트, 승률, 승격 |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | 교정용으로 자막·노트 추출 |
 | `swift scripts/ocr.swift shot_*.png` | 캡처에서 글자와 위치 읽기(macOS) |
 | `bash scripts/run_free_mode.sh brief.md lane [model]` | 자유 모드·심플 모드 한 번 실행. `lane.log`, `lane.err`, `lane.done` 생성 |
