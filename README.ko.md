@@ -202,6 +202,7 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `python3 scripts/mobile_shots.py DECK.html OUT_DIR scene [scene …]` | 세로 412×915, 가로 915×412 프레임 |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 [--seconds 60] [--size 1600x900] [--gpu]` | 자동재생 mp4(ffmpeg 필요) |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --seconds 8 [--fps 30]` | 가상 시계로 녹화. 렌더가 느려도 프레임·길이가 정확 |
+| `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --sfx [--bed music.wav]` | 장면 전환에 휙, 자막 비트에 틱 소리를 넣고 -14 LUFS 목표·-1.5 dBFS 리미터(ffmpeg 합성음, 설치 없음). 보이저 덱 30초 실측 -15.8 LUFS / -1.9 dBFS: [`examples/voyager/sample-sfx.mp4`](examples/voyager/sample-sfx.mp4). 덱 자체 WebAudio는 녹음 안 됨 |
 | `python3 scripts/promo/qc.py check\|log\|promote …` | 홍보영상 퀄 루프: 하드 게이트, 챔피언 대비 블라인드 시트, 승률, 승격 |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | 교정용으로 자막·노트 추출 |
 | `swift scripts/ocr.swift shot_*.png` | 캡처에서 글자와 위치 읽기(macOS) |

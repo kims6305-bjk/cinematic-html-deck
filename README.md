@@ -204,6 +204,7 @@ URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
 | `python3 scripts/mobile_shots.py DECK.html OUT_DIR scene [scene …]` | Portrait 412×915 and landscape 915×412 frames |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 [--seconds 60] [--size 1600x900] [--gpu]` | mp4 of the autoplay (needs ffmpeg) |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --seconds 8 [--fps 30]` | Virtual clock: exact frames and length even on slow renders |
+| `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --sfx [--bed music.wav]` | Adds a whoosh on each scene change and a tick on each caption beat, -14 LUFS target with a -1.5 dBFS limiter (ffmpeg-synthesised, nothing to install). Voyager deck, 30 s measured: -15.8 LUFS / -1.9 dBFS, [`examples/voyager/sample-sfx.mp4`](examples/voyager/sample-sfx.mp4). The deck's own WebAudio is not captured |
 | `python3 scripts/promo/qc.py check\|log\|promote …` | Promo quality loop: hard gates, blind sheet vs champion, win rates, promotion |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | Captions and notes extracted for proofreading |
 | `swift scripts/ocr.swift shot_*.png` | Text and positions read from screenshots (macOS) |
