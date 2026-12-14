@@ -2,6 +2,10 @@
 
 **English** | [한국어](README.ko.md)
 
+> **TL;DR** — What: an agent skill (Claude Code, Hermes and other agents that read `SKILL.md`) that builds a presentation as one HTML file of 3D scenes with beat-by-beat captions and shader transitions, playable in Chrome or recordable to mp4.
+> For: people preparing a talk or briefing that should play like a short film, where the figures on screen must not drift from the source facts.
+> Bottom line: machine checks (every scene renders, autoplay timing, OCR number comparison against the fact list) confirm the deck renders and the numbers match, not that it looks good; free mode, the recommended one, took 52–91 minutes per run in the runs reported here.
+
 > **New:** promo macro mode — one web-app screenshot becomes an 8-second product shot, scored blind against your best
 > version. See [Promo macro mode](#promo-macro-mode--new).
 
@@ -234,6 +238,17 @@ The scripts rely on a small contract every deck must expose — `?scene`, `?beat
 
 Read [`SKILL.md`](SKILL.md) first. It links to [`references/`](references/) for the build brief, storytelling
 rules, quality gates and free mode.
+
+## FAQ
+
+### How do I make a cinematic 3D presentation with an AI agent?
+Copy this repo into your agent's skill folder as `cinematic-html-deck` and ask in plain language, e.g. "Free mode. Here is the material. Make the best deck you can, with sound." The result is a single HTML file you open in Chrome, and `scripts/deck_record.py` records it to mp4 (needs ffmpeg).
+
+### How does it keep the numbers in the deck accurate?
+It captures frames, reads them with OCR and compares every number on screen with `facts.md` in both directions, catching invented numbers and facts that never appeared. The bundled OCR script (`scripts/ocr.swift`) is macOS only; use any OCR elsewhere.
+
+### Can I turn an existing PPTX or Excel file into a deck?
+Yes. Feed in the file and its content is rebuilt as a cinematic deck (tested by colleagues and other users). It is not a fit for chart-first reports or decks that people must edit by hand afterwards.
 
 ## License and notice
 
