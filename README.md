@@ -6,8 +6,8 @@
 > For: people preparing a talk or briefing that should play like a short film, where the figures on screen must not drift from the source facts.
 > Bottom line: machine checks (every scene renders, autoplay timing, OCR number comparison against the fact list) confirm the deck renders and the numbers match, not that it looks good; free mode, the recommended one, took 52–91 minutes per run in the runs reported here.
 
-> **New:** promo macro mode — one web-app screenshot becomes an 8-second product shot, scored blind against your best
-> version. See [Promo macro mode](#promo-macro-mode--new).
+> **New:** poster mode — one photo becomes a poster with the headline passing *behind* the subject, as an mp4 and a
+> still for a slide cover. See [Poster mode](#poster-mode--new).
 
 ![Overview: baseline, free, simple and promo macro mode, with the four verification scripts](docs/images/overview.png)
 
@@ -90,6 +90,20 @@ One screenshot of a web app → a camera on the subpixels of a virtual LCD → a
 to mp4. Each new version is scored blind against your current best one (the champion) by a vision model, at least
 three judgments per round, and only a version that wins is promoted. Calibrate your judge first with the bundled
 sheet. Procedure, scoring rules and pitfalls: [`references/promo-macro.md`](references/promo-macro.md).
+
+## Poster mode — new
+
+![Lighthouse poster: the headline sits behind the tower](docs/images/poster-sample.jpg)
+
+*Made from one CC0 photo ("Happisburgh Lighthouse up close", Wikimedia Commons) and its cutout. 6-second motion
+version: [`examples/poster/sample-small.mp4`](examples/poster/sample-small.mp4).*
+
+One photo → cut out the subject (`npx hyperframes remove-background`, or the macOS Vision script) → `poster.json`
+→ a HyperFrames composition where the headline is layered between the photo and the cutout, with a slow parallax
+camera. `check` refuses layers that are misaligned with the photo (for example, redrawn by an image model) or not
+transparent, and checks every layer, however many. `still` gives a PNG at the photo's aspect ratio to put on a
+slide. Quality comes mostly from the photo: leave empty space for the headline and keep each letter at most 20–30%
+covered. Procedure and limits: [`references/promo-poster.md`](references/promo-poster.md).
 
 ## Requirements
 
@@ -210,6 +224,7 @@ URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --seconds 8 [--fps 30]` | Virtual clock: exact frames and length even on slow renders |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --sfx [--bed music.wav]` | Adds a whoosh on each scene change and a tick on each caption beat, -14 LUFS target with a -1.5 dBFS limiter (ffmpeg-synthesised, nothing to install). Voyager deck, 30 s measured: -15.8 LUFS / -1.9 dBFS, [`examples/voyager/sample-sfx.mp4`](examples/voyager/sample-sfx.mp4). The deck's own WebAudio is not captured |
 | `python3 scripts/promo/qc.py check\|log\|promote …` | Promo quality loop: hard gates, blind sheet vs champion, win rates, promotion |
+| `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | Poster mode: layer gate (alignment, transparency, every layer), composition, still PNG, keyframe sheet |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | Captions and notes extracted for proofreading |
 | `swift scripts/ocr.swift shot_*.png` | Text and positions read from screenshots (macOS) |
 | `bash scripts/run_free_mode.sh brief.md lane [model]` | One free-mode or simple-mode run; writes `lane.log`, `lane.err`, `lane.done` |

@@ -33,6 +33,9 @@ over into the result; offer it when the user wants the cheaper, step-by-step pat
 - **Promo macro mode** (new): one web-app screenshot → subpixel macro on a virtual LCD → pull-back, 8 s mp4.
   Score every version blind against the project's champion with `scripts/promo/qc.py` (≥3 judgments, promote
   only on a win) and report the score table; never call it done without one. `references/promo-macro.md`.
+- **Poster mode** (new): one photo + its cutout → the headline sits *behind* the subject, slow parallax mp4 and
+  a still PNG for a slide cover. `scripts/poster/build_poster.py check|build|still|sheet`; `check` fails on
+  misaligned or opaque layers. Keep each letter at most 20–30% covered. `references/promo-poster.md`.
 
 ## Baseline engine
 

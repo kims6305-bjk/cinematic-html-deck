@@ -2,8 +2,8 @@
 
 [English](README.md) | **한국어**
 
-> **새 기능:** 홍보영상 접사 모드 — 웹앱 화면 한 장으로 8초 제품샷을 만들고, 지금까지의 최고 판과 블라인드로 비교해 채점합니다.
-> [홍보영상 접사 모드](#홍보영상-접사-모드--새로-추가) 참고.
+> **새 기능:** 포스터 모드 — 사진 한 장으로 제목이 주인공 *뒤로* 지나가는 포스터를 mp4와 슬라이드 표지용 정지 이미지로 만듭니다.
+> [포스터 모드](#포스터-모드--새로-추가) 참고.
 
 ![개요: 기준·자유·심플·홍보영상 접사 모드, 검증 스크립트 네 개](docs/images/overview.ko.png)
 
@@ -85,6 +85,19 @@ mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스�
 지금까지 이긴 판(챔피언)과 나란히 놓고 vision 모델이 블라인드로 판정합니다. 라운드당 3회 이상 판정하고, 이긴 판만
 승격합니다. 판정 모델은 동봉한 보정 시트로 먼저 확인합니다. 절차·점수 규칙·함정:
 [`references/promo-macro.md`](references/promo-macro.md).
+
+## 포스터 모드 — 새로 추가
+
+![등대 포스터: 제목이 탑 뒤로 지나감](docs/images/poster-sample.jpg)
+
+*CC0 사진 한 장("Happisburgh Lighthouse up close", 위키미디어 공용)과 그 누끼로 만들었습니다. 6초 움직이는 판:
+[`examples/poster/sample-small.mp4`](examples/poster/sample-small.mp4).*
+
+사진 한 장 → 주인공 오려내기(`npx hyperframes remove-background` 또는 macOS Vision 스크립트) → `poster.json` →
+사진과 누끼 사이에 제목을 끼운 HyperFrames 컴포지션(느린 패럴랙스 카메라). `check`는 원본과 어긋난 레이어(예: 이미지
+모델이 다시 그린 것)나 투명하지 않은 레이어를 거부하고, 레이어가 몇 장이든 전부 검사합니다. `still`은 사진 비율 그대로
+PNG를 뽑아 슬라이드 표지에 넣을 수 있게 합니다. 품질은 대부분 사진이 정합니다. 제목 들어갈 여백이 있어야 하고, 글자마다
+20~30% 이하만 가리게 맞춥니다. 절차와 한계: [`references/promo-poster.md`](references/promo-poster.md).
 
 ## 준비물
 
@@ -204,6 +217,7 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --seconds 8 [--fps 30]` | 가상 시계로 녹화. 렌더가 느려도 프레임·길이가 정확 |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --sfx [--bed music.wav]` | 장면 전환에 휙, 자막 비트에 틱 소리를 넣고 -14 LUFS 목표·-1.5 dBFS 리미터(ffmpeg 합성음, 설치 없음). 보이저 덱 30초 실측 -15.8 LUFS / -1.9 dBFS: [`examples/voyager/sample-sfx.mp4`](examples/voyager/sample-sfx.mp4). 덱 자체 WebAudio는 녹음 안 됨 |
 | `python3 scripts/promo/qc.py check\|log\|promote …` | 홍보영상 퀄 루프: 하드 게이트, 챔피언 대비 블라인드 시트, 승률, 승격 |
+| `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | 포스터 모드: 레이어 게이트(정렬·투명도·전 레이어), 컴포지션, 정지 PNG, 키프레임 시트 |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | 교정용으로 자막·노트 추출 |
 | `swift scripts/ocr.swift shot_*.png` | 캡처에서 글자와 위치 읽기(macOS) |
 | `bash scripts/run_free_mode.sh brief.md lane [model]` | 자유 모드·심플 모드 한 번 실행. `lane.log`, `lane.err`, `lane.done` 생성 |
