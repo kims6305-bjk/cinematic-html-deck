@@ -23,7 +23,5 @@ with tempfile.TemporaryDirectory() as d:
     v = np.frombuffer(b, np.uint8).reshape(-1, H, W)
     got = [sum(int(f[400:460, 520 + j*100:580 + j*100].mean() > 110) << j for j in range(6)) for f in v]
 print('read back:', got)
-assert len(got) == 42, len(got)
-step = np.diff(got)
-assert set(step) <= {0, 1} and (step == 1).mean() > .9 and got[-1] >= 39, 'frames out of order'
+assert got == list(range(1, 43)), 'frames dropped, repeated or out of order'
 print('PASS', len(got), 'frames')

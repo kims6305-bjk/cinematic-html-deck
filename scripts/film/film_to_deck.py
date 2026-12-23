@@ -4,14 +4,14 @@
 python3 film_to_deck.py FILM.mp4 DECK.html OUT.html --title "Title" [--kicker 2026] [--notes "..."] [--seconds 5]
 
 Replaces scene 1. Normally the <video> just plays; while recording (virtual clock) or with ?seek it seeks to the scene time.
-Known ceiling: recording assumes a seek is faster than one capture (about 0.2 s) and draws one frame late. If frames ever come
-out of order, make the recorder wait for the seeked event.
+deck_record.py --vt awaits __deck.ready() after every step, so a slow seek cannot drop or repeat a frame.
 """
 import argparse, base64, json, subprocess, sys, tempfile
 from pathlib import Path
 
 SCENE = r"""
 /* ---------- scene 1: embedded film ---------- */
+let filmWait=null;
 function sceneFilm(){
   const scene=new THREE.Scene(), cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   const v=document.createElement('video'); v.muted=true; v.playsInline=true; v.preload='auto';
@@ -31,7 +31,7 @@ function sceneFilm(){
     const t=Math.min(S.ts,FILM.n/FILM.fps-1e-3);
     if(still||window.__vtStep){                               // exact frames needed
       const k=Math.floor(t*FILM.fps+1e-6); if(k===want) return; want=k;
-      loaded.then(async()=>{ const s=once('seeked'); v.currentTime=(k+.5)/FILM.fps; await s; paint(); if(still) redraw(); });
+      filmWait=loaded.then(async()=>{ const s=once('seeked'); v.currentTime=(k+.5)/FILM.fps; await s; paint(); if(still) redraw(); });
     } else {
       if(S.ts<prev) v.currentTime=0;                          // restart when revisited
       if(S.ts<FILM.n/FILM.fps&&v.paused&&!v.ended) v.play().catch(()=>{});
@@ -76,6 +76,8 @@ def main():
         ('renderer.setRenderTarget(null); composer.render(); }',
          'const fp=trans?Math.max(0,2*trans.t/trans.dur-1):1; bloom.strength=0.75*(cur===0?0:trans&&trans.from===0?fp:1);\n'
          '  hud.classList.toggle(\'film\',cur===0);\n  renderer.setRenderTarget(null); composer.render(); }'),
+        ('window.__deck={next,prev,jump,',
+         'window.__deck={next,prev,jump,ready:async()=>{ const w=filmWait; filmWait=null; if(w){ await w; redraw(); } },'),
     ]:
         if s.count(old) != 1: sys.exit(f'FAIL: unsupported deck engine, expected 1 match, got {s.count(old)}: {old[:60]}')
         s = s.replace(old, new)

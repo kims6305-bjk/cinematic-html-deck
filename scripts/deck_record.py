@@ -173,6 +173,9 @@ def main():
             n = round(a.seconds * a.fps); t0 = time.time(); ws.settimeout(120)
             for k in range(n):
                 call('Runtime.evaluate', expression=f'__vtStep({1000 / a.fps})')
+                r = call('Runtime.evaluate', awaitPromise=True,  # embedded film: wait until its frame is decoded and drawn
+                         expression='window.__deck && __deck.ready ? __deck.ready() : 0')
+                if 'exceptionDetails' in r: errors.append('ready(): ' + str(r['exceptionDetails'])[:200])
                 if a.sfx:
                     r = call('Runtime.evaluate', returnByValue=True, expression=
                              'window.__deck ? [__deck.state.cur, __deck.state.beat] : null')
