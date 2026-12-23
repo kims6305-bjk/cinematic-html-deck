@@ -115,4 +115,4 @@ If a script fails because the contract is broken, fix the deck, not the script.
   rather than layering them onto baseline mode.
 
 ---
-Copyright (c) 2026 kims6305-bjk. Use is permitted; redistribution and AI-training use need permission. See `LICENSE`.
+Copyright (c) 2026 kims6305-bjk. Non-commercial use is permitted; commercial use, redistribution and AI-training use need permission. See `LICENSE`.

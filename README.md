@@ -307,7 +307,8 @@ Yes. Feed in the file and its content is rebuilt as a cinematic deck (tested by 
 
 Copyright © 2026 kims6305-bjk. All rights reserved.
 
-You may install and use this skill, including for commercial work, and the decks you make with it are yours.
-**Redistribution, republication, resale, and collection or use for AI training are not permitted without prior
-written permission.** Full terms: [`LICENSE`](LICENSE). Third-party components (three.js, Pretendard,
+You may install, use and modify this skill for personal, educational, research and other non-commercial purposes, and
+fork it on GitHub. The decks you make with it are yours. **Commercial use, redistribution outside a GitHub fork, resale,
+and collection or use for AI training are not permitted without prior written permission.** This is a source-available
+license, not an open-source one. Full terms: [`LICENSE`](LICENSE). Third-party components (three.js, Pretendard,
 Noto Serif KR) keep their own licenses: [`NOTICE`](NOTICE).
