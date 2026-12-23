@@ -2,10 +2,10 @@
 
 [English](README.md) | **한국어**
 
-> **새 기능:** 영화형 오프닝 — 코드로 만들어 Blender로 렌더한 5초짜리 실사풍 드론 영상이 덱의 첫 장면이 됩니다.
-> [영화형 오프닝](#영화형-오프닝--새로-추가) 참고.
+> **새 기능:** 구도 카드 — 같은 장면을 만들기 전에 여러 구도로 비교하고, 고른 카메라를 3D 장면에 옮깁니다.
+> [구도 카드](#구도-카드--새로-추가) 참고.
 
-![개요: 기준·자유·심플·홍보영상 접사·포스터 모드와 영화형 오프닝, 검증 스크립트 네 개](docs/images/overview.ko.png)
+![개요: 기준·자유·심플·홍보영상 접사·포스터 모드와 영화형 오프닝, 구도 카드, 검증 스크립트 네 개](docs/images/overview.ko.png)
 
 Claude Code, Hermes처럼 `SKILL.md`를 읽는 에이전트용 스킬입니다. 발표 자료를 **3D 장면으로 이루어진 HTML 파일
 하나**로 만듭니다. 자막이 단계별로 넘어가고, 장면은 셰이더 전환으로 바뀌며, 결과물은 Chrome에서 바로 열거나
@@ -112,6 +112,26 @@ PNG를 뽑아 슬라이드 표지에 넣을 수 있게 합니다. 품질은 대�
 엔진으로 만든 덱에만 넣을 수 있고 자유 모드 덱에는 안 됩니다. 다른 OS에서는 가지고 있는 mp4를 첫 장면으로 넣을 수 있습니다.
 절차: [`references/film-opening.md`](references/film-opening.md).
 
+## 구도 카드 — 새로 추가
+
+![밤 창고의 화물 로봇이라는 한 장면을 열두 구도로 그린 그림](docs/images/shot-cards.jpg)
+
+*같은 문장에 카드 열두 장을 하나씩 적용해 한 장씩 뽑은 AI 생성 이미지입니다. 로봇 모양은 그림마다 달라지므로 구도와 빛만
+비교하세요.*
+
+장면을 먼저 만들고 구도를 나중에 잡으면 주인공이 화면 한가운데에 놓이기 쉽습니다. 카드 열두 장은 구도, 빛, 카메라 움직임을
+쉬운 말로 적어 둔 것입니다. 가장 중요한 두세 장면을 서로 다른 카드 세 장으로 미리 그려 보고, 하나를 고르면 그 카메라를 3D
+장면에 옮깁니다.
+
+![대역 인물 하나를 열두 카메라로 찍은 three.js 화면](docs/images/shot-board.jpg)
+
+*같은 열두 구도를 실제 three.js 카메라로 옮긴 판입니다. [`scripts/shots/board.html`](scripts/shots/board.html)을 Chrome에서
+열면 됩니다. 이미지 모델이 없어도 되고, 밖으로 보내는 것도 없습니다.*
+
+**한계:** 카드마다 한 장면으로 시험했고, 약했던 네 장은 문구를 고쳐 한 번 더 시험했습니다. 이미지 모델은 구도를 따르지만 비율까지
+정확히 맞추지는 못합니다. 미리 그려 보면 완성된 덱이 더 좋아지는지는 아직 재지 않았습니다. 절차와 카드:
+[`references/shot-cards.md`](references/shot-cards.md).
+
 ## 준비물
 
 - 스킬을 읽는 에이전트(Claude Code, Hermes 등)
@@ -153,7 +173,7 @@ python3 scripts/deck_verify.py assets/baseline.html 12 --cinematic --out /tmp/sh
 
 에이전트가 하는 일:
 
-1. 장면 목록(자막 / 화면에서 일어나는 일 / 노트 태그)을 먼저 글로 써서 보여 줍니다.
+1. 장면 목록(자막 / 화면에서 일어나는 일 / 노트 태그)을 먼저 글로 쓰고, 핵심 두세 장면은 구도 그림과 함께 보여 줍니다.
 2. 표지와 색 방향 세 가지를 제시하고 고르게 합니다.
 3. 1·2장을 먼저 만들어 도입부가 깨지는 전환을 기준 덱과 비교한 뒤, 통과하면 나머지를 만듭니다.
 4. 기계 검사를 돌리고 약한 장면부터 라운드 단위로 다듬습니다.
@@ -234,6 +254,7 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | 포스터 모드: 레이어 게이트(정렬·투명도·전 레이어), 컴포지션, 정지 PNG, 키프레임 시트 |
 | `scripts/film/film.sh still\|regrade\|video\|check PATH` | 영화형 오프닝: 한 프레임, 재렌더 없는 색 보정, 이어 하기 되는 영상, 프레임 검사(macOS, Blender 5.3) |
 | `python3 scripts/film/film_to_deck.py FILM.mp4 DECK.html OUT.html --title "…"` | mp4를 기준 엔진 덱의 첫 장면으로 넣음 |
+| `scripts/shots/board.html` (Chrome으로 열기, `?card=3`은 한 장만) | 구도 카드: 장면에 옮겨 쓸 시작 카메라 열두 개 |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | 교정용으로 자막·노트 추출 |
 | `swift scripts/ocr.swift shot_*.png` | 캡처에서 글자와 위치 읽기(macOS) |
 | `bash scripts/run_free_mode.sh brief.md lane [model]` | 자유 모드·심플 모드 한 번 실행. `lane.log`, `lane.err`, `lane.done` 생성 |

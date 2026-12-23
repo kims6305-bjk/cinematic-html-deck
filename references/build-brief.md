@@ -10,6 +10,7 @@ ambitiously as you can; the visual decisions are yours.
 [Contract]
 - Copy <BASELINE_HTML>. Rewrite only the data and the scene builders. Keep the engine, transitions and HUD.
   Output: a single HTML file that opens in Chrome from file://.
+- Compositions already chosen: <scene → card and camera from references/shot-cards.md, or "none">. Keep them.
 - Build scenes 1–2 first. Decide: first frame / the transition that breaks the frame / the object that changes in
   the new space / camera move / light and silhouette / the conclusion that must be readable.
   Do not build further scenes until these two pass review.

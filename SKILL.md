@@ -36,7 +36,9 @@ over into the result; offer it when the user wants the cheaper, step-by-step pat
 - **Poster mode** (new): one photo + its cutout → the headline sits *behind* the subject, slow parallax mp4 and
   a still PNG for a slide cover. `scripts/poster/build_poster.py check|build|still|sheet`; `check` fails on
   misaligned or opaque layers. Keep each letter at most 20–30% covered. `references/promo-poster.md`.
-- **Film opening** (new): a 5 s photoreal-style drone shot, rendered in Blender, becomes scene 1 of a baseline-engine
+- **Shot cards** (new, a step rather than a mode): before building a key scene, compare it in three compositions, then copy
+  the chosen camera from `scripts/shots/board.html`. Works with or without an image model. `references/shot-cards.md`.
+- **Film opening**: a 5 s photoreal-style drone shot, rendered in Blender, becomes scene 1 of a baseline-engine
   deck. `scripts/film/film.sh still|regrade|video|check`, then `scripts/film/film_to_deck.py`. macOS with Blender 5.3
   only; about 25 minutes per video, so settle the still first. One location (a factory at sunrise); signs, sun, fog and
   colour are settings. `references/film-opening.md`.
@@ -59,6 +61,9 @@ Reuse the **engine**, not the old scenes' objects.
    `caption / what physically happens on screen / note tag`. Follow `references/storytelling-rules.md`.
    Proofread captions and notes before building (`scripts/cues_to_md.py scenes.js out.md` extracts them).
    Keep hedges such as "not final" or "correlation only" — they are content, not filler.
+   Then board the opening break and one or two key scenes with `references/shot-cards.md`: three contrasting cards each,
+   one recommendation, the user picks. Skip it for scenes that only carry exact figures. Confidential content: use
+   `scripts/shots/board.html`, not an image service.
 2. **Let the user pick cover and palette.** The baseline's first scene is a deliberately dull corporate template;
    left alone it becomes the real cover. Offer three directions and ask whether brand colors apply. Define each
    color once (constants or `:root` variables) so the first and last scenes cannot drift apart.

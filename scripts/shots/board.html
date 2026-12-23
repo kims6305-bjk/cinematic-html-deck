@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- Copyright (c) 2026 kims6305-bjk. See LICENSE. Twelve starting cameras for references/shot-cards.md.
+     Open in Chrome: all twelve cards; ?card=3 shows one. Works offline, sends nothing. -->
+<html lang="en"><head><meta charset="utf-8"><title>Shot cards: camera board</title>
+<style>
+  :root{--bg:#0e1116;--fg:#e9e5da}
+  body{margin:0;background:var(--bg);color:var(--fg);font:600 15px "Helvetica Neue",Arial,sans-serif;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh}
+  .t{position:fixed;padding:3px 9px;background:rgba(0,0,0,.62);border-radius:4px}
+</style></head><body><canvas id="c"></canvas>
+<script src="../../assets/vendor/three-deck-vendor.js"></script>
+<script>
+const { THREE } = DeckVendor;
+// Units: subject heights. The subject stands at the origin, is 1 tall and faces +x.
+// cam/at = position and target, fov = vertical degrees for a 16:9 frame.
+const CARDS = [
+  { id: 'split',      cam: [0, 0, 7.2],        at: [0, 0, 0],        fov: 34 },
+  { id: 'reflection', cam: [0.5, 0.12, 2.6],   at: [0, 0, 0],        fov: 48 },
+  { id: 'doorway',    cam: [0, 0.75, 5.6],     at: [0, 0.75, 0],     fov: 30 },
+  { id: 'symmetry',   cam: [0, 0.8, 5.2],      at: [0, 0.8, 0],      fov: 32 },
+  { id: 'speck',      cam: [0, 1.2, 17],       at: [0, 4.4, 0],      fov: 40 },
+  { id: 'overhead',   cam: [0.9, 6, 0.001],    at: [0.9, 0, 0],      fov: 36 },
+  { id: 'ground',     cam: [0.18, 0.06, 0.62], at: [0, 0.56, 0],     fov: 74 },
+  { id: 'silhouette', cam: [0.4, 0.7, 4.4],    at: [0.4, 0.7, 0],    fov: 32 },
+  { id: 'blocked',    cam: [-0.45, 0.7, 6.5],  at: [-0.45, 0.62, 0], fov: 15 },
+  { id: 'corridor',   cam: [0, 0.95, 11],      at: [0, 0.95, 0],     fov: 40 },
+  { id: 'pool',       cam: [3.1, 3.2, 3.6],    at: [0, 0.25, 0],     fov: 34 },
+  { id: 'margin',     cam: [-0.4, 0.8, 0.95],  at: [-0.4, 0.8, 0],   fov: 32, face: -1 },
+];
+
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...o });
+const box = (s, w, h, d, x, y, z, m) => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z);
+  b.castShadow = b.receiveShadow = true; s.add(b); return b;
+};
+const glow = (color) => new THREE.MeshBasicMaterial({ color });
+
+function subject(m = mat(0xd8d2c4), accent = glow(0xffa53a)) {   // stand-in: body, head, and a lamp on its front (+x)
+  const g = new THREE.Group();
+  const add = (geo, mt, x, y) => { const o = new THREE.Mesh(geo, mt); o.position.set(x, y, 0); o.castShadow = true; g.add(o); };
+  add(new THREE.CapsuleGeometry(0.17, 0.36, 8, 24), m, 0, 0.35);
+  add(new THREE.SphereGeometry(0.15, 32, 24), m, 0, 0.85);
+  add(new THREE.SphereGeometry(0.055, 20, 14), accent, 0.17, 0.87);
+  return g;
+}
+
+// What each card needs around the subject, and its light.
+const STAGE = {
+  split(s, L) {
+    const wall = mat(0x8b8577); box(s, 14, 0.22, 3, 0, -0.11, 0, mat(0x3a3a3a)); box(s, 14, 6, 0.1, 0, 0, -1.5, wall);
+    box(s, 14, 0.2, 3, 0, -2.3, 0, wall); L.point(0xffd9a0, 26, 1.5, 1.7, 1); L.point(0x5f86a8, 5, -2, -1.2, 1.2);
+  },
+  reflection(s, L) {      // a mirrored copy under a dark sheet of glass; replace with a Reflector in a real scene
+    const r = subject(); r.scale.y = -1; s.add(r);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ color: 0x0c1a22, transparent: true, opacity: 0.55, side: 2 }));
+    f.rotation.x = -Math.PI / 2; s.add(f); box(s, 30, 12, 0.1, 0, 0, -6, mat(0x27424a)); L.point(0xbfe6e0, 14, 2.2, 1.2, 1.2); L.point(0x88c0c0, 8, -1, -1, -3);
+  },
+  doorway(s, L) {
+    L.floor(0x77706a); L.wall(-2.6, 0x9a8f7f); const k = glow(0x040506);
+    box(s, 5, 5, 0.1, -3.1, 1, 3, k); box(s, 5, 5, 0.1, 3.1, 1, 3, k); box(s, 9, 3, 0.1, 0, 2.84, 3, k); L.point(0xffe2b8, 30, 0.9, 2.4, 0.8);
+  },
+  symmetry(s, L) {
+    L.floor(0xa79c8c); L.wall(-2, 0xc9b9a4); const m = mat(0x8a4f45);
+    for (const x of [-2.1, -1.2, 1.2, 2.1]) { box(s, 0.36, 1.9, 0.36, x, 0.95, -0.6, m); box(s, 0.5, 0.1, 0.5, x, 1.95, -0.6, m); }
+    L.sun(0xffffff, 1.6, 0, 5, 6); L.hemi(1.5);
+  },
+  speck(s, L) { L.floor(0x20262d); box(s, 80, 40, 0.1, 0, 10, -14, mat(0x8fa3b0)); L.point(0xdfeaf0, 900, 0, 9, -6); L.hemi(0.15); },
+  overhead(s, L) {
+    L.floor(0xb5aa95); for (let i = -4; i <= 4; i++) box(s, 0.02, 0.005, 12, i, 0.003, 0, mat(0x83796a)); L.sun(0xffe8c4, 3.2, -6, 3.2, 1); L.hemi(0.4);
+  },
+  ground(s, L) {
+    L.floor(0x2a2c30); box(s, 12, 0.1, 12, 0, 4, 0, mat(0x4a5560)); for (let i = -2; i <= 2; i++) box(s, 0.12, 0.05, 9, i * 1.4, 3.92, 0, glow(0xcfe0ea));
+    L.point(0xffffff, 26, -0.6, 2.8, -1.4); L.hemi(0.35);
+  },
+  silhouette(s, L) { box(s, 40, 0.05, 0.5, 0, -0.025, 0, glow(0x050506)); box(s, 0.25, 8, 0.1, -1.5, 0, -1, glow(0x050506)); box(s, 40, 20, 0.1, 0, 5, -8, glow(0xe0894e)); },
+  blocked(s, L) { L.floor(0x4a4640); L.wall(-3, 0x5d6a6c); box(s, 0.62, 3, 0.1, -0.93, 0.8, 4.6, glow(0x060708)); L.point(0xffd7a3, 16, 2, 1.6, 1.2); L.hemi(0.3); },
+  corridor(s, L) {
+    L.floor(0x33383d); for (let z = 9; z >= -12; z -= 1.75) {
+      const m = mat(0x7d8a92); box(s, 0.18, 2.4, 0.25, -1.5, 1.2, z, m); box(s, 0.18, 2.4, 0.25, 1.5, 1.2, z, m); box(s, 3.18, 0.18, 0.25, 0, 2.45, z, m);
+      box(s, 1.2, 0.03, 0.1, 0, 2.34, z, glow(0xdcefff)); }
+    box(s, 8, 8, 0.1, 0, 1, -13, glow(0xf3ead2)); L.point(0xe8f2ff, 30, 0, 2.1, 3); L.point(0xe8f2ff, 30, 0, 2.1, -3);
+  },
+  pool(s, L) {
+    L.floor(0x8d8678); const p = new THREE.SpotLight(0xfff0d4, 220, 0, 0.17, 0.12); p.position.set(0, 7, 0); p.castShadow = true; s.add(p, p.target); L.hemi(0.12);
+  },
+  margin(s, L) { L.wall(-3, 0x6f7f86); L.point(0xffffff, 9, -2.4, 1.4, 1.4); L.hemi(0.5); },
+};
+
+function build(card) {
+  const s = new THREE.Scene(); s.background = new THREE.Color(0x050608);
+  const L = {
+    point: (c, i, x, y, z) => { const l = new THREE.PointLight(c, i); l.position.set(x, y, z); s.add(l); },
+    sun: (c, i, x, y, z) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); l.castShadow = true;
+      l.shadow.mapSize.set(2048, 2048); l.shadow.normalBias = 0.04; s.add(l); },
+    hemi: (i) => s.add(new THREE.HemisphereLight(0xffffff, 0x444444, i)),
+    floor: (c) => box(s, 60, 0.1, 60, 0, -0.05, 0, mat(c)),
+    wall: (z, c) => box(s, 60, 20, 0.1, 0, 5, z, mat(c)),
+  };
+  STAGE[card.id](s, L);
+  const dark = ['silhouette', 'speck'].includes(card.id) ? glow(0x040405) : undefined;
+  const who = subject(dark, dark); if (card.face === -1) who.rotation.y = Math.PI; s.add(who);
+  const cam = new THREE.PerspectiveCamera(card.fov, 16 / 9, 0.02, 200);
+  cam.position.set(...card.cam); cam.lookAt(...card.at);
+  cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  const y = (v) => new THREE.Vector3(0, v, 0).project(cam), top = y(1), foot = y(0);
+  return { card, s, cam, height: Math.abs(top.y - foot.y) / 2, x: (top.x + 1) / 2 };   // share of the frame, for checks
+}
+
+const one = +new URLSearchParams(location.search).get('card');
+const shots = CARDS.map(build).filter((_, i) => !one || i === one - 1);
+window.__board = shots.map(({ card, height, x }) => ({ id: card.id, height: +height.toFixed(3), x: +x.toFixed(3) }));
+const R = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+R.shadowMap.enabled = true; R.setScissorTest(true);
+function draw() {
+  document.querySelectorAll('.t').forEach((e) => e.remove());
+  const W = innerWidth, H = innerHeight, cols = one ? 1 : 4, rows = Math.ceil(shots.length / cols), g = one ? 0 : 6;
+  R.setPixelRatio(devicePixelRatio); R.setSize(W, H, false);
+  const w = Math.min((W - g * (cols + 1)) / cols, ((H - g * (rows + 1)) / rows) * 16 / 9), h = w * 9 / 16;
+  shots.forEach(({ card, s, cam }, i) => {
+    const x = g + (i % cols) * (w + g), top = g + Math.floor(i / cols) * (h + g);
+    R.setViewport(x, H - top - h, w, h); R.setScissor(x, H - top - h, w, h); R.render(s, cam);
+    const t = document.createElement('div'); t.className = 't'; t.textContent = `${String(CARDS.indexOf(card) + 1).padStart(2, '0')} ${card.id}`;
+    t.style.left = x + 8 + 'px'; t.style.top = top + 8 + 'px'; document.body.append(t);
+  });
+}
+draw(); addEventListener('resize', draw);
+</script></body></html>

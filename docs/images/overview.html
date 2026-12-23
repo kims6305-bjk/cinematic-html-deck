@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <style>
   :root{--ink:#14171c;--paper:#f6f3ec;--line:#cfc8b8;--a:#0f766e;--b:#b45309;--mute:#5b6470}
-  *{box-sizing:border-box;word-break:keep-all} body{margin:0;width:1600px;height:1010px;background:var(--paper);color:var(--ink);
+  *{box-sizing:border-box;word-break:keep-all} body{margin:0;width:1600px;height:1078px;background:var(--paper);color:var(--ink);
     font-family:"Pretendard","Apple SD Gothic Neo","Helvetica Neue",Arial,sans-serif;padding:44px 56px}
   h1{font-family:Georgia,"Noto Serif KR",serif;font-size:46px;margin:0 0 6px;letter-spacing:-.5px}
   .sub{font-size:21px;color:var(--mute);margin-bottom:26px}
@@ -26,6 +26,8 @@
   .foot{margin-top:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
   .box{border:1.5px solid var(--ink);border-radius:12px;padding:13px 16px;background:#fffdf8}
   .box b{display:block;font-size:18.5px;margin-bottom:3px}.box span{font-size:16px;color:var(--mute);line-height:1.3;display:block}
+  .strip{margin-top:18px;background:#fff;border:1.5px solid var(--line);border-left:8px solid #a16207;border-radius:14px;padding:14px 20px;display:grid;grid-template-columns:330px repeat(3,minmax(0,1fr));gap:22px;align-items:center}
+  .strip h2{margin:0;font-size:25px}.strip .tag{font-size:15.5px;color:var(--mute)}.strip p{margin:0;font-size:17.5px;line-height:1.35}.strip p b{color:#a16207}.rec.g{background:#a16207}
 </style></head><body>
 <h1>cinematic-html-deck</h1>
 <div class="sub">An agent skill that builds a presentation as one HTML file of 3D scenes, then checks it by machine.</div>
@@ -81,7 +83,7 @@
     </ol>
   </div>
   <div class="lane f">
-    <h2>Film opening<span class="rec f">New</span></h2><div class="tag">A 5 s rendered drone shot becomes scene 1 · Blender, macOS</div>
+    <h2>Film opening</h2><div class="tag">A 5 s rendered drone shot becomes scene 1 · Blender, macOS</div>
     <ol>
       <li>Set signs, sun, fog and colour in <code>film.json</code></li>
       <li>Render one still (20 s) and settle it</li>
@@ -91,6 +93,7 @@
     </ol>
   </div>
 </div>
+<div class="strip"><div><h2>Shot cards<span class="rec g">New</span></h2><div class="tag">A step before building a key scene</div></div><p><b>1</b> Board the scene with three contrasting cards out of twelve</p><p><b>2</b> Pick one composition</p><p><b>3</b> Copy its camera from <code>board.html</code> into the 3D scene</p></div>
 <div class="foot">
   <div class="box"><b>deck_verify.py</b><span>Every scene renders, no blank frames, no console errors</span></div>
   <div class="box"><b>deck_autoplay.py</b><span>Autoplay runs in order, on time, and stops</span></div>

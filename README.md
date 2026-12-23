@@ -6,10 +6,10 @@
 > For: people preparing a talk or briefing that should play like a short film, where the figures on screen must not drift from the source facts.
 > Bottom line: machine checks (every scene renders, autoplay timing, OCR number comparison against the fact list) confirm the deck renders and the numbers match, not that it looks good; free mode, the recommended one, took 52–91 minutes per run in the runs reported here.
 
-> **New:** film opening — a 5-second photoreal-style drone shot, rendered in Blender from code, becomes the first scene of
-> your deck. See [Film opening](#film-opening--new).
+> **New:** shot cards — compare the same scene in several compositions before building it, then copy the chosen camera into
+> your 3D scene. See [Shot cards](#shot-cards--new).
 
-![Overview: baseline, free, simple, promo macro and poster mode and the film opening, with the four verification scripts](docs/images/overview.png)
+![Overview: baseline, free, simple, promo macro and poster mode, the film opening and shot cards, with the four verification scripts](docs/images/overview.png)
 
 An agent skill for Claude Code, Hermes and other agents that read a `SKILL.md`. It makes a presentation as **one
 HTML file of 3D scenes** — captions advance in beats, scenes change through shader transitions, and the result
@@ -118,6 +118,26 @@ again. A still takes about 20 seconds and the 5-second video about 25 minutes on
 far, macOS with Blender 5.3 only, and it works on decks built with the baseline engine, not on free-mode decks.
 On other systems you can still embed an mp4 of your own. Procedure: [`references/film-opening.md`](references/film-opening.md).
 
+## Shot cards — new
+
+![One scene, a cargo robot in a warehouse at night, in twelve compositions](docs/images/shot-cards.jpg)
+
+*The same sentence, twelve cards, one AI-generated image each. Generated images: the robot's design changes from one to the
+next, so compare the framing and the light only.*
+
+A scene that is built first and framed later tends to end up with the subject in the middle. The twelve cards describe a
+framing, a light and a camera move in plain words. For the two or three scenes that matter most, the agent boards the scene
+with three contrasting cards, you pick one, and the matching camera goes into the 3D scene.
+
+![The twelve starting cameras on a stand-in subject, rendered in three.js](docs/images/shot-board.jpg)
+
+*The same twelve as real three.js cameras: open [`scripts/shots/board.html`](scripts/shots/board.html) in Chrome. No image
+model is needed for this one, and nothing is sent anywhere.*
+
+**Limits:** each card was tried on one scene, and the four weakest were reworded and tried once more. Image models follow the
+framing but not exact proportions. Whether boarding makes a finished deck better has not been measured. Procedure and cards:
+[`references/shot-cards.md`](references/shot-cards.md).
+
 ## Requirements
 
 - An agent that loads skills (Claude Code, Hermes, …)
@@ -159,7 +179,8 @@ mode when the viewer wants the key points rather than a show.
 
 The agent will:
 
-1. Write the scene list first (caption / what happens on screen / note tag) and show it to you.
+1. Write the scene list first (caption / what happens on screen / note tag) and show it to you, with boards for the two or
+   three key scenes.
 2. Offer three cover and palette directions for you to choose from.
 3. Build scenes 1–2, compare the opening break with the baseline, and only then build the rest.
 4. Run the machine checks and polish the weakest scenes in rounds.
@@ -241,6 +262,7 @@ URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
 | `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | Poster mode: layer gate (alignment, transparency, every layer), composition, still PNG, keyframe sheet |
 | `scripts/film/film.sh still\|regrade\|video\|check PATH` | Film opening: one frame, regrade without re-rendering, resumable video, frame checks (macOS, Blender 5.3) |
 | `python3 scripts/film/film_to_deck.py FILM.mp4 DECK.html OUT.html --title "…"` | Puts an mp4 in as scene 1 of a baseline-engine deck |
+| `scripts/shots/board.html` (open in Chrome, `?card=3` for one) | Shot cards: twelve starting cameras to copy into a scene |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | Captions and notes extracted for proofreading |
 | `swift scripts/ocr.swift shot_*.png` | Text and positions read from screenshots (macOS) |
 | `bash scripts/run_free_mode.sh brief.md lane [model]` | One free-mode or simple-mode run; writes `lane.log`, `lane.err`, `lane.done` |

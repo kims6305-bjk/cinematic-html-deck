@@ -1,6 +1,7 @@
 __pycache__/
 .venv/
 shots/
+!scripts/shots/
 *.mp4
 !examples/promo/sample-small.mp4
 !examples/voyager/sample-sfx.mp4
