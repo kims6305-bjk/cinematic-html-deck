@@ -17,7 +17,9 @@ Third-party components (each under its own license, not under LICENSE):
 - three.js r170 and its example modules (EffectComposer, RenderPass, UnrealBloomPass, OutputPass),
   bundled in assets/vendor/three-deck-vendor.js — MIT License, Copyright (c) 2010-2024 three.js authors.
   The license text is at the top of that file.
-- Pretendard (assets/fonts/Pretendard-*.otf, scripts/film/fonts/Pretendard-Black.otf) — SIL Open Font License 1.1, see assets/fonts/Pretendard-LICENSE.txt.
+- Pretendard (assets/fonts/Pretendard-*.otf, scripts/film/fonts/Pretendard-Black.otf, scripts/doc3d/fonts/Pretendard-*.otf) — SIL Open Font License 1.1, see assets/fonts/Pretendard-LICENSE.txt.
 - Noto Serif KR (assets/fonts/NotoSerifKR-wght.ttf) — SIL Open Font License 1.1, see assets/fonts/NotoSerifKR-OFL.txt.
+- scripts/doc3d installs three.js (MIT), esbuild (MIT) and puppeteer-core (Apache-2.0) from npm; they are not bundled here.
+- The voice in examples/doc3d and scripts/doc3d/vo.mp3 was generated with a preset voice of Qwen3-TTS (Apache-2.0).
 
 assets/baseline.html loads three.js and Google Fonts from public CDNs at run time.

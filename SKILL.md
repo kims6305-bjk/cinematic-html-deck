@@ -36,7 +36,10 @@ over into the result; offer it when the user wants the cheaper, step-by-step pat
 - **Poster mode** (new): one photo + its cutout → the headline sits *behind* the subject, slow parallax mp4 and
   a still PNG for a slide cover. `scripts/poster/build_poster.py check|build|still|sheet`; `check` fails on
   misaligned or opaque layers. Keep each letter at most 20–30% covered. `references/promo-poster.md`.
-- **Shot cards** (new, a step rather than a mode): before building a key scene, compare it in three compositions, then copy
+- **3D documentary** (new): a narrated vertical mp4 (1080×1920) about how one place changed over the years. One 3D place whose
+  state moves through time, cartoon people, cuts tied to the narrator's words. Copy `scripts/doc3d/`, make the voice first, get the
+  stills approved, then render and run `motion_check.py`. The output is a film, not a deck. `references/doc3d.md`.
+- **Shot cards** (a step rather than a mode): before building a key scene, compare it in three compositions, then copy
   the chosen camera from `scripts/shots/board.html`. Works with or without an image model. `references/shot-cards.md`.
 - **Film opening**: a 5 s photoreal-style drone shot, rendered in Blender, becomes scene 1 of a baseline-engine
   deck. `scripts/film/film.sh still|regrade|video|check`, then `scripts/film/film_to_deck.py`. macOS with Blender 5.3

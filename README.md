@@ -6,10 +6,10 @@
 > For: people preparing a talk or briefing that should play like a short film, where the figures on screen must not drift from the source facts.
 > Bottom line: machine checks (every scene renders, autoplay timing, OCR number comparison against the fact list) confirm the deck renders and the numbers match, not that it looks good; free mode, the recommended one, took 52–91 minutes per run in the runs reported here.
 
-> **New:** shot cards — compare the same scene in several compositions before building it, then copy the chosen camera into
-> your 3D scene. See [Shot cards](#shot-cards--new).
+> **New:** 3D documentary — a narrated vertical film of one place changing through time, with cartoon people, made only of code.
+> See [3D documentary](#3d-documentary--new).
 
-![Overview: baseline, free, simple, promo macro and poster mode, the film opening and shot cards, with the four verification scripts](docs/images/overview.png)
+![Overview: baseline, free, simple, promo macro and poster mode, the film opening, 3D documentary and shot cards, with the four verification scripts](docs/images/overview.png)
 
 An agent skill for Claude Code, Hermes and other agents that read a `SKILL.md`. It makes a presentation as **one
 HTML file of 3D scenes** — captions advance in beats, scenes change through shader transitions, and the result
@@ -36,6 +36,7 @@ both under control.
 | "Make it as good as you possibly can", with sound | Free mode: fixes the facts, leaves the rest to the model in one long run | ✅ used on two decks |
 | The deck shows figures that must not drift | Captures frames, reads them with OCR, compares numbers with the fact list in both directions | ✅ used (OCR script is macOS only) |
 | "Just the key points", fast | Simple mode: picks 3–5 key points, one scene each, in a `flat`, `3d` or `cinematic` look | ✅ 5 test runs (new) |
+| The story of a place, a building or a street, as a vertical video | 3D documentary: one 3D place changes through the years while a narrator tells the story | ✅ one film made (new) |
 | You need a video file | Records autoplay to mp4, 1600×900 at 30 fps | ✅ used on macOS |
 | The deck will be opened on a phone | Captures phone-sized frames; adds touch and rotate hints | ✅ displays correctly on real phones (tested by colleagues and other users) |
 | Turning an existing PPTX or Excel file into a deck | Feed in the file; its content is rebuilt as a cinematic deck | ✅ tested by colleagues and other users |
@@ -118,7 +119,28 @@ again. A still takes about 20 seconds and the 5-second video about 25 minutes on
 far, macOS with Blender 5.3 only, and it works on decks built with the baseline engine, not on free-mode decks.
 On other systems you can still embed an mp4 of your own. Procedure: [`references/film-opening.md`](references/film-opening.md).
 
-## Shot cards — new
+## 3D documentary — new
+
+![Eight frames of the Cheonggyecheon sample](docs/images/doc3d-sample.jpg)
+
+*Frames of the sample film: Cheonggyecheon, a stream in Seoul that was covered in 1958 and opened again in 2005. Narration and
+captions are in Korean. 50 seconds: [`examples/doc3d/sample-small.mp4`](examples/doc3d/sample-small.mp4) · facts and sources:
+[`examples/doc3d/facts.md`](examples/doc3d/facts.md). The family is invented; the buildings are not accurate reconstructions.*
+
+A vertical film about how one place changed. The set is a single 3D place whose state moves through the years, cartoon people
+live in it, and every cut follows the narrator's words. Unlike the other modes, the result is an mp4, not a deck.
+
+![How it works: voice first, one set with many states, cuts as data, stills then motion, mp4 in the browser](docs/images/doc3d-flow.png)
+
+Everything on screen is code: no downloaded models and no AI-generated images. Chrome encodes the video itself, so the 50-second
+film renders in about 70 seconds on an M4 Mac. Building a new film takes much longer than that: the sample needed about an hour
+and a half of agent time for the first version and two rounds of fixes.
+
+**Limits:** one film so far, run only on macOS with Chrome. Each topic needs its own place built in code. People have no wrinkles
+or period costumes. The voice script needs an Apple silicon Mac; elsewhere, record your own voice. Procedure and what went wrong
+the first time: [`references/doc3d.md`](references/doc3d.md).
+
+## Shot cards
 
 ![One scene, a cargo robot in a warehouse at night, in twelve compositions](docs/images/shot-cards.jpg)
 
@@ -143,7 +165,8 @@ framing but not exact proportions. Whether boarding makes a finished deck better
 - An agent that loads skills (Claude Code, Hermes, …)
 - Chrome or Edge. If it is not found automatically, set the `CHROME` environment variable to the executable.
 - Python 3.9+ and `pip install pillow websocket-client`
-- ffmpeg, only for mp4 recording and the film opening
+- ffmpeg, only for mp4 recording, the film opening and 3D documentary
+- Node.js 20 or later, only for 3D documentary (`npm install` fetches three.js, esbuild and puppeteer-core)
 - Blender 5.3 on an Apple silicon Mac, only to render the film opening
 - macOS, only for `scripts/ocr.swift` (use any OCR elsewhere)
 - Free mode: the Claude Code CLI, logged in with your own account, and bash
@@ -262,6 +285,9 @@ URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
 | `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | Poster mode: layer gate (alignment, transparency, every layer), composition, still PNG, keyframe sheet |
 | `scripts/film/film.sh still\|regrade\|video\|check PATH` | Film opening: one frame, regrade without re-rendering, resumable video, frame checks (macOS, Blender 5.3) |
 | `python3 scripts/film/film_to_deck.py FILM.mp4 DECK.html OUT.html --title "…"` | Puts an mp4 in as scene 1 of a baseline-engine deck |
+| `node shoot.mjs`, `node test.mjs`, `node export.mjs film.mp4` in a copy of `scripts/doc3d/` | 3D documentary: stills, checks (each with a broken case that must fail), mp4 |
+| `python3 scripts/doc3d/motion_check.py FILM.mp4 0,2.5,…` | 3D documentary: flicker, jumps and frozen stretches in the finished film |
+| `python3 scripts/doc3d/make_vo.py script.json` | 3D documentary: local voice and word times (Apple silicon) |
 | `scripts/shots/board.html` (open in Chrome, `?card=3` for one) | Shot cards: twelve starting cameras to copy into a scene |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | Captions and notes extracted for proofreading |
 | `swift scripts/ocr.swift shot_*.png` | Text and positions read from screenshots (macOS) |

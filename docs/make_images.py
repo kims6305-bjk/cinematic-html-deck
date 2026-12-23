@@ -43,14 +43,21 @@ src = (ROOT / 'scripts/deck_verify.py').read_text(encoding='utf-8')
 ns = {}
 exec(src[src.index('import os, shutil'):src.index('ap = argparse')], ns)
 with tempfile.TemporaryDirectory() as tmp:
-    jobs = [(IMG / 'overview.html', '1600,1078', 'overview.png'), (IMG / 'overview.ko.html', '1600,1026', 'overview.ko.png')]
+    jobs = [(IMG / 'overview.html', '1600,1226', 'overview.png'), (IMG / 'overview.ko.html', '1600,1168', 'overview.ko.png')]
     for lang, name in (('en', 'test-runs.png'), ('ko', 'test-runs.ko.png')):
         filled = Path(tmp) / f'{lang}.html'
         filled.write_text(summary(lang), encoding='utf-8')
         jobs.append((filled, '1600,650', name))
+    # 3D documentary: frames in docs/images/doc3d-1..5.jpg, numbers in docs/doc3d-run.json
+    flow, run = (IMG / 'doc3d-flow.html').read_text(encoding='utf-8'), (ROOT / 'docs/doc3d-run.json').read_text(encoding='utf-8')
+    for slot, val in (('/*@@RUN@@*/{}', run.strip()), ('@@IMG@@', IMG.as_uri())):
+        assert flow.count(slot) == 1, slot
+        flow = flow.replace(slot, val)
+    (Path(tmp) / 'flow.html').write_text(flow, encoding='utf-8')
+    jobs += [(Path(tmp) / 'flow.html', '1600,1160', name) for name in ('doc3d-flow.png', 'doc3d-flow.ko.png')]
     for source, size, name in jobs:
         subprocess.run([ns['CHROME'], '--headless=new', f'--window-size={size}', '--hide-scrollbars',
-                        f'--screenshot={IMG / name}', source.as_uri()], check=True, capture_output=True, timeout=60)
+                        f'--screenshot={IMG / name}', source.as_uri() + ('?lang=ko' if '.ko.' in name else '')], check=True, capture_output=True, timeout=60)
 
 
 def sheet(deck, n, cols, name, w, h, extra=()):

@@ -6,5 +6,11 @@ shots/
 !examples/promo/sample-small.mp4
 !examples/voyager/sample-sfx.mp4
 !examples/film/sample-small.mp4
+!examples/doc3d/sample-small.mp4
+scripts/doc3d/node_modules/
+scripts/doc3d/package-lock.json
+scripts/doc3d/sheets/
+scripts/doc3d/tmp/
+scripts/doc3d/cheonggye.html
 scripts/film/work/
 scripts/film/tmp/

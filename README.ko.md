@@ -2,10 +2,10 @@
 
 [English](README.md) | **한국어**
 
-> **새 기능:** 구도 카드 — 같은 장면을 만들기 전에 여러 구도로 비교하고, 고른 카메라를 3D 장면에 옮깁니다.
-> [구도 카드](#구도-카드--새로-추가) 참고.
+> **새 기능:** 3D 다큐 — 한 장소가 세월에 따라 변하는 모습을 만화풍 인물과 내레이션으로 보여 주는 세로 영상. 전부 코드로 만듭니다.
+> [3D 다큐](#3d-다큐--새로-추가) 참고.
 
-![개요: 기준·자유·심플·홍보영상 접사·포스터 모드와 영화형 오프닝, 구도 카드, 검증 스크립트 네 개](docs/images/overview.ko.png)
+![개요: 기준·자유·심플·홍보영상 접사·포스터 모드와 영화형 오프닝, 3D 다큐, 구도 카드, 검증 스크립트 네 개](docs/images/overview.ko.png)
 
 Claude Code, Hermes처럼 `SKILL.md`를 읽는 에이전트용 스킬입니다. 발표 자료를 **3D 장면으로 이루어진 HTML 파일
 하나**로 만듭니다. 자막이 단계별로 넘어가고, 장면은 셰이더 전환으로 바뀌며, 결과물은 Chrome에서 바로 열거나
@@ -30,6 +30,7 @@ mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스�
 | "할 수 있는 최고로", 소리까지 | 자유 모드: 사실만 고정하고 나머지는 모델에게 맡겨 길게 한 번 실행 | ✅ 덱 2건에 사용 |
 | 화면의 숫자가 원문과 달라지면 안 될 때 | 프레임을 캡처해 OCR로 읽고 사실 목록과 양방향 대조 | ✅ 사용함(OCR 스크립트는 macOS 전용) |
 | "요점만" 빠르게 | 심플 모드: 핵심 3~5개를 골라 장면 하나씩, `flat`·`3d`·`cinematic` 중 한 모습으로 | ✅ 시험 5회(새 기능) |
+| 장소·건물·거리의 역사를 세로 영상으로 | 3D 다큐: 내레이션에 맞춰 3D 장소 하나가 세월에 따라 변함 | ✅ 한 편 제작(새 기능) |
 | 영상 파일이 필요할 때 | 자동재생을 mp4로 녹화(1600×900, 30fps) | ✅ macOS에서 사용 |
 | 폰으로 열어 볼 덱 | 폰 크기 프레임 캡처, 터치·가로 회전 안내 추가 | ✅ 실제 폰에서 정상 표시(회사 동료·다른 사용자 테스트) |
 | 기존 PPTX·엑셀로 덱 만들기 | 파일 내용을 넣으면 시네마틱 덱으로 다시 구성 | ✅ 회사 동료·다른 사용자 테스트 |
@@ -112,7 +113,27 @@ PNG를 뽑아 슬라이드 표지에 넣을 수 있게 합니다. 품질은 대�
 엔진으로 만든 덱에만 넣을 수 있고 자유 모드 덱에는 안 됩니다. 다른 OS에서는 가지고 있는 mp4를 첫 장면으로 넣을 수 있습니다.
 절차: [`references/film-opening.md`](references/film-opening.md).
 
-## 구도 카드 — 새로 추가
+## 3D 다큐 — 새로 추가
+
+![청계천 예시 영상의 여덟 장면](docs/images/doc3d-sample.jpg)
+
+*예시 영상의 장면입니다. 1958년에 본격적으로 덮이기 시작해 2005년에 다시 열린 서울 청계천 이야기입니다. 50초 영상:
+[`examples/doc3d/sample-small.mp4`](examples/doc3d/sample-small.mp4) · 사실과 출처:
+[`examples/doc3d/facts.md`](examples/doc3d/facts.md). 가족은 지어낸 인물이고, 건물 모습은 실제 고증이 아닙니다.*
+
+한 장소가 어떻게 변해 왔는지 보여 주는 세로 영상입니다. 3D 장소 하나가 세월에 따라 바뀌고, 만화풍 인물이 그 안에서 살아가며,
+컷은 내레이션에 맞춰 넘어갑니다. 다른 모드와 달리 결과물은 덱이 아니라 mp4입니다.
+
+![만드는 순서: 음성부터, 장소는 하나, 컷은 데이터로, 정지 화면 먼저, 브라우저가 mp4로](docs/images/doc3d-flow.ko.png)
+
+화면에 나오는 것은 전부 코드입니다. 내려받은 3D 모델도, AI가 생성한 그림도 없습니다. Chrome이 직접 영상을 인코딩해서 50초짜리를
+M4 맥에서 약 70초에 뽑습니다. 새 작품을 만드는 시간은 훨씬 깁니다. 예시는 첫 판과 두 번의 수정에 에이전트가 한 시간 반쯤 걸렸습니다.
+
+**한계:** 지금까지 만든 작품은 한 편이고, macOS와 Chrome에서만 돌려 봤습니다. 주제마다 장소를 코드로 새로 지어야 합니다. 인물에
+주름이나 시대 의상은 없습니다. 음성 스크립트는 애플 실리콘 맥이 필요하며, 다른 환경에서는 직접 녹음한 음성을 쓰면 됩니다. 절차와
+처음에 틀렸던 것들: [`references/doc3d.md`](references/doc3d.md).
+
+## 구도 카드
 
 ![밤 창고의 화물 로봇이라는 한 장면을 열두 구도로 그린 그림](docs/images/shot-cards.jpg)
 
@@ -137,7 +158,8 @@ PNG를 뽑아 슬라이드 표지에 넣을 수 있게 합니다. 품질은 대�
 - 스킬을 읽는 에이전트(Claude Code, Hermes 등)
 - Chrome 또는 Edge. 자동으로 못 찾으면 환경변수 `CHROME`에 실행 파일 경로를 넣습니다.
 - Python 3.9 이상과 `pip install pillow websocket-client`
-- ffmpeg(mp4 녹화와 영화형 오프닝에만)
+- ffmpeg(mp4 녹화, 영화형 오프닝, 3D 다큐에만)
+- Node.js 20 이상(3D 다큐에만. `npm install`이 three.js, esbuild, puppeteer-core를 받습니다)
 - 애플 실리콘 맥과 Blender 5.3(영화형 오프닝을 렌더할 때만)
 - macOS(`scripts/ocr.swift`에만 필요, 다른 OS는 다른 OCR 사용)
 - 자유 모드: 본인 계정으로 로그인한 Claude Code CLI와 bash
@@ -254,6 +276,9 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | 포스터 모드: 레이어 게이트(정렬·투명도·전 레이어), 컴포지션, 정지 PNG, 키프레임 시트 |
 | `scripts/film/film.sh still\|regrade\|video\|check PATH` | 영화형 오프닝: 한 프레임, 재렌더 없는 색 보정, 이어 하기 되는 영상, 프레임 검사(macOS, Blender 5.3) |
 | `python3 scripts/film/film_to_deck.py FILM.mp4 DECK.html OUT.html --title "…"` | mp4를 기준 엔진 덱의 첫 장면으로 넣음 |
+| `scripts/doc3d/` 사본에서 `node shoot.mjs`, `node test.mjs`, `node export.mjs film.mp4` | 3D 다큐: 정지 화면, 검사(일부러 망가뜨린 경우가 걸리는지까지), mp4 |
+| `python3 scripts/doc3d/motion_check.py FILM.mp4 0,2.5,…` | 3D 다큐: 완성 영상의 깜빡임, 튐, 멈춘 구간 |
+| `python3 scripts/doc3d/make_vo.py script.json` | 3D 다큐: 로컬 음성과 단어별 시각(애플 실리콘) |
 | `scripts/shots/board.html` (Chrome으로 열기, `?card=3`은 한 장만) | 구도 카드: 장면에 옮겨 쓸 시작 카메라 열두 개 |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | 교정용으로 자막·노트 추출 |
 | `swift scripts/ocr.swift shot_*.png` | 캡처에서 글자와 위치 읽기(macOS) |
