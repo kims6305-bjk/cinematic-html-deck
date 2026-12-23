@@ -2,11 +2,11 @@
 <html lang="ko"><head><meta charset="utf-8">
 <style>
   :root{--ink:#14171c;--paper:#f6f3ec;--line:#cfc8b8;--a:#0f766e;--b:#b45309;--mute:#5b6470}
-  *{box-sizing:border-box;word-break:keep-all} body{margin:0;width:1600px;height:656px;background:var(--paper);color:var(--ink);
+  *{box-sizing:border-box;word-break:keep-all} body{margin:0;width:1600px;height:916px;background:var(--paper);color:var(--ink);
     font-family:"Pretendard","Apple SD Gothic Neo","Helvetica Neue",Arial,sans-serif;padding:44px 56px}
   h1{font-family:Georgia,"Noto Serif KR",serif;font-size:46px;margin:0 0 6px;letter-spacing:-.5px}
   .sub{font-size:21px;color:var(--mute);margin-bottom:26px}
-  .lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  .lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
   .lane{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px 20px 18px;border-top:8px solid var(--a)}
   .lane.b{border-top-color:var(--b)}
   .lane h2{margin:0 0 4px;font-size:25px} .lane .tag{font-size:15.5px;color:var(--mute);margin-bottom:14px}
@@ -18,6 +18,8 @@
   code{white-space:nowrap}
   .b li::before{background:var(--b)}
   .lane.c{border-top-color:#1d4ed8} .c li::before{background:#1d4ed8} .rec.n{background:#1d4ed8}
+  .lane.e{border-top-color:#be185d} .e li::before{background:#be185d}
+  .lane.f{border-top-color:#475569} .f li::before{background:#475569} .rec.f{background:#475569}
   .lane.d{border-top-color:#7c3aed} .d li::before{background:#7c3aed} .rec.d{background:#7c3aed}
   .rec{font-size:15px;font-weight:700;background:var(--b);color:#fff;border-radius:999px;padding:3px 12px;margin-left:10px;vertical-align:5px}
   code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:15px;background:#efeadf;padding:1px 6px;border-radius:5px}
@@ -59,13 +61,33 @@
     </ol>
   </div>
   <div class="lane d">
-    <h2>홍보영상 접사<span class="rec d">새 기능</span></h2><div class="tag">웹앱 화면 1장 → 8초 제품샷 · 블라인드 채점</div>
+    <h2>홍보영상 접사</h2><div class="tag">웹앱 화면 1장 → 8초 제품샷 · 블라인드 채점</div>
     <ol>
       <li>페이지를 4배 해상도로 캡처</li>
       <li>LCD 서브픽셀 접사에서 와이드로 풀백</li>
       <li>스틸로 확인 후 <code>--vt</code>로 녹화</li>
       <li>챔피언과 나란히 vision 판정 3회 이상</li>
       <li>이긴 판만 승격</li>
+    </ol>
+  </div>
+  <div class="lane e">
+    <h2>포스터 모드</h2><div class="tag">사진 1장 → 제목이 주인공 뒤로 지나감</div>
+    <ol>
+      <li>제목 넣을 여백이 있는 사진을 고름</li>
+      <li>같은 크기로 주인공을 오려냄</li>
+      <li><span><code>check</code>가 어긋나거나 불투명한 레이어를 거부</span></li>
+      <li>6초 패럴랙스 mp4를 렌더</li>
+      <li><span><code>still</code>로 슬라이드 표지용 PNG를 뽑음</span></li>
+    </ol>
+  </div>
+  <div class="lane f">
+    <h2>영화형 오프닝<span class="rec f">새 기능</span></h2><div class="tag">렌더한 5초 드론 영상이 첫 장면 · Blender, macOS</div>
+    <ol>
+      <li><span><code>film.json</code>에서 간판·해·안개·색을 정함</span></li>
+      <li>정지 그림 한 장(20초)으로 먼저 확정</li>
+      <li>영상을 렌더(약 25분, 이어 하기 가능)</li>
+      <li><span><code>check</code>가 빠지거나 번쩍이는 프레임을 잡음</span></li>
+      <li>덱에 심음. HTML 파일 하나 그대로</li>
     </ol>
   </div>
 </div>

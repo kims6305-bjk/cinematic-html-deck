@@ -1,0 +1,46 @@
+# Film opening — a rendered 5-second drone shot as scene 1
+
+Output: a photoreal-style mp4 rendered in Blender (a factory complex at sunrise, wet road, long shadows) and a deck whose
+first scene is that film. The deck stays one HTML file. Models, materials and fog are all code; no external images.
+
+## Requirements
+Tested on one machine only: macOS on Apple silicon (M4, 16 GB) with Blender 5.3 in `/Applications`, plus ffmpeg. The render
+uses the METAL GPU and stops if there is none. Windows and Linux are not supported by `film.sh`.
+`film_to_deck.py` alone needs only Python and ffmpeg, so any mp4 can be used as an opening on other systems.
+
+## Flow
+Results are written next to the scripts (`work/`), so copy the folder into your project first.
+```bash
+cp -R scripts/film /path/to/project/film && cd /path/to/project/film
+./film.sh still still.png                  # 1600x900, about 20 s (the first GPU run can look frozen for 4+ minutes)
+./film.sh regrade still.png                # fog and colour only, about 3 s, no re-render
+./film.sh video film.mp4                   # 150 frames, about 25 min; rerun the same command to resume
+./film.sh check work/video-film/frames     # exit 1 on missing, broken, magenta or black frames, or a one-frame flash
+python3 film_to_deck.py film.mp4 DECK.html NEW.html --title "Title" --kicker 2026
+```
+Look at the still and settle it before starting the 25-minute video.
+
+`film_to_deck.py` **replaces scene 1** of a deck built on the baseline engine (`assets/baseline.html`). For any other
+engine, free-mode decks included, it stops with an error instead of guessing.
+
+## What you can change
+- `film.json`: sign text (Korean or Latin), sun, fog, colour, length, size, and small camera moves.
+- A large camera move shows ground that was never built. Check the frames at 0, 2.5 and 5 s at low resolution first.
+- There is **one location**, the factory. Another place means writing a new `scene.py`.
+
+## What made the picture work
+- Low camera (about 16 m), sun ahead of the camera, a broadly wet road and one large silhouette. A high camera mostly
+  adds empty ground.
+- Puddles with hard edges read as floating plates. Vary roughness smoothly over the whole road instead.
+- A list of defects alone makes the picture worse: fixing reflections once also removed the wet road and the backlight.
+  Say what must be kept before what must go.
+- Keep the lower left dark and simple; the deck title sits there.
+
+## Limits
+Trucks look angular when enlarged. The shot is a render of a place that does not exist: say so when the deck could be
+read as showing a real site (the default speaker note does).
+
+## Tests
+- `/Applications/Blender.app/Contents/Resources/5.3/python/bin/python3.13 -B scripts/film/test_film.py` → 26 tests, no render.
+- `python3 scripts/film/test_film_to_deck.py` burns frame numbers into a video, records the deck and reads them back in order
+  (Chrome, ffmpeg, numpy, websocket-client).

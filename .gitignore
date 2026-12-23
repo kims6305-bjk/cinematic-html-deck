@@ -4,3 +4,6 @@ shots/
 *.mp4
 !examples/promo/sample-small.mp4
 !examples/voyager/sample-sfx.mp4
+!examples/film/sample-small.mp4
+scripts/film/work/
+scripts/film/tmp/

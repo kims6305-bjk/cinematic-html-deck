@@ -2,10 +2,10 @@
 
 [English](README.md) | **한국어**
 
-> **새 기능:** 포스터 모드 — 사진 한 장으로 제목이 주인공 *뒤로* 지나가는 포스터를 mp4와 슬라이드 표지용 정지 이미지로 만듭니다.
-> [포스터 모드](#포스터-모드--새로-추가) 참고.
+> **새 기능:** 영화형 오프닝 — 코드로 만들어 Blender로 렌더한 5초짜리 실사풍 드론 영상이 덱의 첫 장면이 됩니다.
+> [영화형 오프닝](#영화형-오프닝--새로-추가) 참고.
 
-![개요: 기준·자유·심플·홍보영상 접사 모드, 검증 스크립트 네 개](docs/images/overview.ko.png)
+![개요: 기준·자유·심플·홍보영상 접사·포스터 모드와 영화형 오프닝, 검증 스크립트 네 개](docs/images/overview.ko.png)
 
 Claude Code, Hermes처럼 `SKILL.md`를 읽는 에이전트용 스킬입니다. 발표 자료를 **3D 장면으로 이루어진 HTML 파일
 하나**로 만듭니다. 자막이 단계별로 넘어가고, 장면은 셰이더 전환으로 바뀌며, 결과물은 Chrome에서 바로 열거나
@@ -99,12 +99,26 @@ mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스�
 PNG를 뽑아 슬라이드 표지에 넣을 수 있게 합니다. 품질은 대부분 사진이 정합니다. 제목 들어갈 여백이 있어야 하고, 글자마다
 20~30% 이하만 가리게 맞춥니다. 절차와 한계: [`references/promo-poster.md`](references/promo-poster.md).
 
+## 영화형 오프닝 — 새로 추가
+
+![코드로 만들어 Blender로 렌더한 해 뜰 녘 공장 단지](docs/images/film-sample.jpg)
+
+*들어 있는 장면의 한 프레임입니다. 실제로 있는 곳이 아니며, 모델과 재질은 모두 코드입니다. 영상에서 기준 덱으로 넘어가는
+9초 샘플: [`examples/film/sample-small.mp4`](examples/film/sample-small.mp4).*
+
+해 뜰 녘 공장 위를 나는 드론 영상으로 덱을 열고, 다음 3D 장면으로 넘어갑니다. 덱은 여전히 HTML 파일 하나입니다. 간판
+문구, 해, 안개, 색은 설정으로 바꾸고, 안개와 색은 다시 렌더하지 않고 약 3초 만에 고칩니다. M4 맥에서 정지 그림은 약 20초,
+5초 영상은 약 25분 걸립니다. **한계:** 장소는 아직 하나이고, 렌더는 Blender 5.3을 설치한 macOS에서만 됩니다. 기준 모드
+엔진으로 만든 덱에만 넣을 수 있고 자유 모드 덱에는 안 됩니다. 다른 OS에서는 가지고 있는 mp4를 첫 장면으로 넣을 수 있습니다.
+절차: [`references/film-opening.md`](references/film-opening.md).
+
 ## 준비물
 
 - 스킬을 읽는 에이전트(Claude Code, Hermes 등)
 - Chrome 또는 Edge. 자동으로 못 찾으면 환경변수 `CHROME`에 실행 파일 경로를 넣습니다.
 - Python 3.9 이상과 `pip install pillow websocket-client`
-- ffmpeg(mp4 녹화할 때만)
+- ffmpeg(mp4 녹화와 영화형 오프닝에만)
+- 애플 실리콘 맥과 Blender 5.3(영화형 오프닝을 렌더할 때만)
 - macOS(`scripts/ocr.swift`에만 필요, 다른 OS는 다른 OCR 사용)
 - 자유 모드: 본인 계정으로 로그인한 Claude Code CLI와 bash
 
@@ -218,6 +232,8 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --sfx [--bed music.wav]` | 장면 전환에 휙, 자막 비트에 틱 소리를 넣고 -14 LUFS 목표·-1.5 dBFS 리미터(ffmpeg 합성음, 설치 없음). 보이저 덱 30초 실측 -15.8 LUFS / -1.9 dBFS: [`examples/voyager/sample-sfx.mp4`](examples/voyager/sample-sfx.mp4). 덱 자체 WebAudio는 녹음 안 됨 |
 | `python3 scripts/promo/qc.py check\|log\|promote …` | 홍보영상 퀄 루프: 하드 게이트, 챔피언 대비 블라인드 시트, 승률, 승격 |
 | `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | 포스터 모드: 레이어 게이트(정렬·투명도·전 레이어), 컴포지션, 정지 PNG, 키프레임 시트 |
+| `scripts/film/film.sh still\|regrade\|video\|check PATH` | 영화형 오프닝: 한 프레임, 재렌더 없는 색 보정, 이어 하기 되는 영상, 프레임 검사(macOS, Blender 5.3) |
+| `python3 scripts/film/film_to_deck.py FILM.mp4 DECK.html OUT.html --title "…"` | mp4를 기준 엔진 덱의 첫 장면으로 넣음 |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | 교정용으로 자막·노트 추출 |
 | `swift scripts/ocr.swift shot_*.png` | 캡처에서 글자와 위치 읽기(macOS) |
 | `bash scripts/run_free_mode.sh brief.md lane [model]` | 자유 모드·심플 모드 한 번 실행. `lane.log`, `lane.err`, `lane.done` 생성 |

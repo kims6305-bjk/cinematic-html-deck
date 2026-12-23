@@ -36,6 +36,10 @@ over into the result; offer it when the user wants the cheaper, step-by-step pat
 - **Poster mode** (new): one photo + its cutout → the headline sits *behind* the subject, slow parallax mp4 and
   a still PNG for a slide cover. `scripts/poster/build_poster.py check|build|still|sheet`; `check` fails on
   misaligned or opaque layers. Keep each letter at most 20–30% covered. `references/promo-poster.md`.
+- **Film opening** (new): a 5 s photoreal-style drone shot, rendered in Blender, becomes scene 1 of a baseline-engine
+  deck. `scripts/film/film.sh still|regrade|video|check`, then `scripts/film/film_to_deck.py`. macOS with Blender 5.3
+  only; about 25 minutes per video, so settle the still first. One location (a factory at sunrise); signs, sun, fog and
+  colour are settings. `references/film-opening.md`.
 
 ## Baseline engine
 

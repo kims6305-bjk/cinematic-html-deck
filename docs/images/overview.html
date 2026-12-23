@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <style>
   :root{--ink:#14171c;--paper:#f6f3ec;--line:#cfc8b8;--a:#0f766e;--b:#b45309;--mute:#5b6470}
-  *{box-sizing:border-box;word-break:keep-all} body{margin:0;width:1600px;height:744px;background:var(--paper);color:var(--ink);
+  *{box-sizing:border-box;word-break:keep-all} body{margin:0;width:1600px;height:1010px;background:var(--paper);color:var(--ink);
     font-family:"Pretendard","Apple SD Gothic Neo","Helvetica Neue",Arial,sans-serif;padding:44px 56px}
   h1{font-family:Georgia,"Noto Serif KR",serif;font-size:46px;margin:0 0 6px;letter-spacing:-.5px}
   .sub{font-size:21px;color:var(--mute);margin-bottom:26px}
-  .lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  .lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
   .lane{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px 20px 18px;border-top:8px solid var(--a)}
   .lane.b{border-top-color:var(--b)}
   .lane h2{margin:0 0 4px;font-size:25px} .lane .tag{font-size:15.5px;color:var(--mute);margin-bottom:14px}
@@ -18,6 +18,8 @@
   code{white-space:nowrap}
   .b li::before{background:var(--b)}
   .lane.c{border-top-color:#1d4ed8} .c li::before{background:#1d4ed8} .rec.n{background:#1d4ed8}
+  .lane.e{border-top-color:#be185d} .e li::before{background:#be185d}
+  .lane.f{border-top-color:#475569} .f li::before{background:#475569} .rec.f{background:#475569}
   .lane.d{border-top-color:#7c3aed} .d li::before{background:#7c3aed} .rec.d{background:#7c3aed}
   .rec{font-size:15px;font-weight:700;background:var(--b);color:#fff;border-radius:999px;padding:3px 12px;margin-left:10px;vertical-align:5px}
   code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:15px;background:#efeadf;padding:1px 6px;border-radius:5px}
@@ -59,13 +61,33 @@
     </ol>
   </div>
   <div class="lane d">
-    <h2>Promo macro<span class="rec d">New</span></h2><div class="tag">One web-app screenshot → 8 s product shot · scored blind</div>
+    <h2>Promo macro</h2><div class="tag">One web-app screenshot → 8 s product shot · scored blind</div>
     <ol>
       <li>Capture the page at 4x</li>
       <li>Camera on the LCD subpixels, then pull back</li>
       <li>Check stills, then record with <code>--vt</code></li>
       <li>Vision model judges vs the champion, ≥3 times</li>
       <li>Promote only on a win</li>
+    </ol>
+  </div>
+  <div class="lane e">
+    <h2>Poster mode</h2><div class="tag">One photo → the headline sits behind the subject</div>
+    <ol>
+      <li>Pick a photo with empty space for the headline</li>
+      <li>Cut out the subject at the same size</li>
+      <li><code>check</code> rejects misaligned or opaque layers</li>
+      <li>Render a 6 s parallax mp4</li>
+      <li><code>still</code> gives a PNG for a slide cover</li>
+    </ol>
+  </div>
+  <div class="lane f">
+    <h2>Film opening<span class="rec f">New</span></h2><div class="tag">A 5 s rendered drone shot becomes scene 1 · Blender, macOS</div>
+    <ol>
+      <li>Set signs, sun, fog and colour in <code>film.json</code></li>
+      <li>Render one still (20 s) and settle it</li>
+      <li>Render the video (about 25 min, resumable)</li>
+      <li><code>check</code> catches missing or flashing frames</li>
+      <li>Embed it; the deck stays one HTML file</li>
     </ol>
   </div>
 </div>
