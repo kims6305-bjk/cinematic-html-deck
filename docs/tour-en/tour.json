@@ -1,0 +1,469 @@
+{
+  "title": "Presentations that play like short films",
+  "tagline": "An AI builds the talk as 3D scenes, then the numbers are checked",
+  "lang": "en",
+  "zones": [
+    {
+      "id": "plan",
+      "name": "Prepare"
+    },
+    {
+      "id": "make",
+      "name": "Pick and build"
+    },
+    {
+      "id": "play",
+      "name": "Deck and recorder"
+    },
+    {
+      "id": "done",
+      "name": "Checks and video"
+    }
+  ],
+  "parts": [
+    {
+      "id": "facts",
+      "zone": "plan",
+      "name": "Facts and brief",
+      "does": "Lists the figures, their caveats and a few fixed rules",
+      "paths": [
+        "examples/voyager/facts.md",
+        "templates/free-mode-brief.md",
+        "templates/simple-mode-brief.md"
+      ],
+      "outside": false
+    },
+    {
+      "id": "shots",
+      "zone": "plan",
+      "name": "Shot cards",
+      "does": "Compares camera angles for one scene",
+      "paths": [
+        "scripts/shots/board.html",
+        "references/shot-cards.md"
+      ],
+      "outside": false
+    },
+    {
+      "id": "guide",
+      "zone": "plan",
+      "name": "Production guide",
+      "does": "Tells the AI which mode to use and which steps to follow",
+      "paths": [
+        "SKILL.md"
+      ],
+      "outside": false
+    },
+    {
+      "id": "deck",
+      "zone": "make",
+      "name": "Deck builder",
+      "does": "An AI plans the story and writes the 3D scenes as code",
+      "paths": [
+        "assets/baseline.html",
+        "scripts/run_free_mode.sh",
+        "references/free-mode.md",
+        "references/simple-mode.md"
+      ],
+      "outside": false
+    },
+    {
+      "id": "film",
+      "zone": "make",
+      "name": "Film opening",
+      "does": "Renders a 5-second drone shot in Blender for scene 1",
+      "paths": [
+        "scripts/film/film.sh",
+        "scripts/film/film_to_deck.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "short",
+      "zone": "make",
+      "name": "Short promo clips",
+      "does": "Makes a clip a few seconds long from a web screenshot or photo",
+      "paths": [
+        "scripts/promo/build.py",
+        "scripts/promo/qc.py",
+        "scripts/poster/build_poster.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "doc",
+      "zone": "make",
+      "name": "3D documentary",
+      "does": "A vertical, narrated film of one place changing over the years",
+      "paths": [
+        "scripts/doc3d/doc3d.js",
+        "scripts/doc3d/export.mjs",
+        "scripts/doc3d/motion_check.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "html",
+      "zone": "play",
+      "name": "HTML deck",
+      "does": "One file you open in Chrome, with step-by-step captions",
+      "paths": [
+        "examples/voyager/deck.html"
+      ],
+      "outside": false
+    },
+    {
+      "id": "rec",
+      "zone": "play",
+      "name": "Recorder",
+      "does": "Captures playback frame by frame, with optional sound cues",
+      "paths": [
+        "scripts/deck_record.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "verify",
+      "zone": "done",
+      "name": "Scene check",
+      "does": "Checks every scene for blanks and errors, and times playback",
+      "paths": [
+        "scripts/deck_verify.py",
+        "scripts/deck_autoplay.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "ocr",
+      "zone": "done",
+      "name": "Number check",
+      "does": "Compares on-screen text with the facts. Text reading needs macOS",
+      "paths": [
+        "scripts/ocr.swift",
+        "references/free-mode.md"
+      ],
+      "outside": false
+    },
+    {
+      "id": "mp4",
+      "zone": "done",
+      "name": "mp4 video",
+      "does": "A video file that plays without Chrome",
+      "paths": [
+        "examples/voyager/sample-sfx.mp4",
+        "examples/doc3d/sample-small.mp4"
+      ],
+      "outside": false
+    }
+  ],
+  "links": [
+    {
+      "from": "facts",
+      "to": "deck",
+      "says": "build from the brief",
+      "proof": {
+        "path": "scripts/run_free_mode.sh",
+        "quote": "claude -p \"$(cat \"$BRIEF\")\" --model \"$MODEL\""
+      }
+    },
+    {
+      "from": "shots",
+      "to": "deck",
+      "says": "chosen camera angle",
+      "proof": {
+        "path": "references/shot-cards.md",
+        "quote": "Copy the chosen camera from `CARDS`"
+      }
+    },
+    {
+      "from": "guide",
+      "to": "deck",
+      "says": "pick a mode",
+      "proof": {
+        "path": "SKILL.md",
+        "quote": "Replace `DATA` and `BUILDERS` for the topic and reuse `ENGINE` in a copy."
+      }
+    },
+    {
+      "from": "guide",
+      "to": "film",
+      "says": "make an opening",
+      "proof": {
+        "path": "SKILL.md",
+        "quote": "`scripts/film/film.sh still|regrade|video|check`, then `scripts/film/film_to_deck.py`"
+      }
+    },
+    {
+      "from": "guide",
+      "to": "short",
+      "says": "make a promo clip",
+      "proof": {
+        "path": "SKILL.md",
+        "quote": "Score every version blind against the project's champion with `scripts/promo/qc.py`"
+      }
+    },
+    {
+      "from": "guide",
+      "to": "doc",
+      "says": "make a documentary",
+      "proof": {
+        "path": "SKILL.md",
+        "quote": "stills approved, then render and run `motion_check.py`"
+      }
+    },
+    {
+      "from": "deck",
+      "to": "html",
+      "says": "one finished file",
+      "proof": {
+        "path": "templates/free-mode-brief.md",
+        "quote": "One self-contained file, ./deck.html, that opens offline in Chrome"
+      }
+    },
+    {
+      "from": "film",
+      "to": "html",
+      "says": "becomes scene 1",
+      "proof": {
+        "path": "scripts/film/film_to_deck.py",
+        "quote": "Path(a.out).write_text(s, encoding='utf-8')"
+      }
+    },
+    {
+      "from": "short",
+      "to": "mp4",
+      "says": "poster clip",
+      "proof": {
+        "path": "scripts/poster/build_poster.py",
+        "quote": "npx -y hyperframes render"
+      }
+    },
+    {
+      "from": "short",
+      "to": "rec",
+      "says": "record the web clip",
+      "proof": {
+        "path": "references/promo-macro.md",
+        "quote": "python3 scripts/deck_record.py macro.html out.mp4 --vt --seconds 8 --fps 30"
+      }
+    },
+    {
+      "from": "doc",
+      "to": "mp4",
+      "says": "narration added",
+      "proof": {
+        "path": "scripts/doc3d/export.mjs",
+        "quote": "ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'h264'"
+      }
+    },
+    {
+      "from": "html",
+      "to": "verify",
+      "says": "open every scene",
+      "proof": {
+        "path": "scripts/deck_verify.py",
+        "quote": "f'{deck.as_uri()}?scene={i}&seek={a.seek:g}&beat={a.beat}'"
+      }
+    },
+    {
+      "from": "html",
+      "to": "rec",
+      "says": "playback",
+      "proof": {
+        "path": "scripts/deck_record.py",
+        "quote": "send('Page.navigate', url=url)"
+      }
+    },
+    {
+      "from": "verify",
+      "to": "ocr",
+      "says": "captured frames",
+      "proof": {
+        "path": "scripts/deck_verify.py",
+        "quote": "shot.replace(out / name)"
+      }
+    },
+    {
+      "from": "rec",
+      "to": "mp4",
+      "says": "save as video",
+      "proof": {
+        "path": "scripts/deck_record.py",
+        "quote": "subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(a.fps), '-i',"
+      }
+    }
+  ],
+  "stories": [
+    {
+      "name": "Make one deck",
+      "beats": [
+        {
+          "part": "facts",
+          "text": "You prepare a fact list with its caveats, and a short brief"
+        },
+        {
+          "part": "deck",
+          "text": "An AI plans the story and writes the 3D scenes as code"
+        },
+        {
+          "part": "html",
+          "text": "One HTML file comes out, ready to play in Chrome"
+        },
+        {
+          "part": "verify",
+          "text": "Every scene is captured and checked for blanks and errors"
+        },
+        {
+          "part": "ocr",
+          "text": "On-screen numbers are compared with the facts. Whether it looks good is your call"
+        }
+      ]
+    },
+    {
+      "name": "Screenshot to promo",
+      "beats": [
+        {
+          "part": "guide",
+          "text": "You hand over one web screenshot and ask for a promo clip"
+        },
+        {
+          "part": "short",
+          "text": "It builds a shot that starts on a close-up and pulls back"
+        },
+        {
+          "part": "rec",
+          "text": "Time is stepped one frame at a time, so no frame is lost"
+        },
+        {
+          "part": "mp4",
+          "text": "An 8-second clip comes out and is judged blind against the best so far"
+        }
+      ]
+    },
+    {
+      "name": "Film one place",
+      "beats": [
+        {
+          "part": "guide",
+          "text": "You pick one place, gather its facts and make the narration first"
+        },
+        {
+          "part": "doc",
+          "text": "Scenes follow the words while the place changes through time"
+        },
+        {
+          "part": "mp4",
+          "text": "A vertical video with voice comes out, then is checked for jumps and freezes"
+        }
+      ]
+    }
+  ],
+  "built": {
+    "files": {
+      "SKILL.md": {
+        "at": "SKILL.md",
+        "id": "24a24a761808666591e837db619cc24e5b47186b"
+      },
+      "assets/baseline.html": {
+        "at": "assets/baseline.html",
+        "id": "e05f5a405ad8fb575d70e38be078781c517d7d44"
+      },
+      "examples/doc3d/sample-small.mp4": {
+        "at": "examples/doc3d/sample-small.mp4",
+        "id": "6d7d9a84d31ad239004a7397877ae0ca534868b9"
+      },
+      "examples/voyager/deck.html": {
+        "at": "examples/voyager/deck.html",
+        "id": "8aceb39c9aa02928eb04a87fca493a6fb192cc88"
+      },
+      "examples/voyager/facts.md": {
+        "at": "examples/voyager/facts.md",
+        "id": "12a6e979a6f8d570883f8a82f0e1bce5c8ac1678"
+      },
+      "examples/voyager/sample-sfx.mp4": {
+        "at": "examples/voyager/sample-sfx.mp4",
+        "id": "b419615ad6cb3b2693bba547384ab1c1482676f2"
+      },
+      "references/free-mode.md": {
+        "at": "references/free-mode.md",
+        "id": "2a78430c89ffbc468d9fa8e8e891479d02ad9881"
+      },
+      "references/promo-macro.md": {
+        "at": "references/promo-macro.md",
+        "id": "26ec6581beab08891589b93db93668a0be208a31"
+      },
+      "references/shot-cards.md": {
+        "at": "references/shot-cards.md",
+        "id": "d7ce981e439b7c106904bdd7bf561312ae9892d1"
+      },
+      "references/simple-mode.md": {
+        "at": "references/simple-mode.md",
+        "id": "f3693520d910deeb8393e7aad571cdf6dd04babb"
+      },
+      "scripts/deck_autoplay.py": {
+        "at": "scripts/deck_autoplay.py",
+        "id": "f0f06a230883a439c1ab727b80de26240f4c05e6"
+      },
+      "scripts/deck_record.py": {
+        "at": "scripts/deck_record.py",
+        "id": "6aaa999ba24db4d2b268a21b453fd6bddef485cd"
+      },
+      "scripts/deck_verify.py": {
+        "at": "scripts/deck_verify.py",
+        "id": "713d5fa7176ee6d34d2939e87feb46ef5c37bf8f"
+      },
+      "scripts/doc3d/doc3d.js": {
+        "at": "scripts/doc3d/doc3d.js",
+        "id": "94de108e75e3256c21d6e90960e46f2b666b0f8d"
+      },
+      "scripts/doc3d/export.mjs": {
+        "at": "scripts/doc3d/export.mjs",
+        "id": "3a5904a36691a6b85e98c996001cbaba8217de5f"
+      },
+      "scripts/doc3d/motion_check.py": {
+        "at": "scripts/doc3d/motion_check.py",
+        "id": "afbd8d72d7cd74afb6fbaf7501e988a9dc181778"
+      },
+      "scripts/film/film.sh": {
+        "at": "scripts/film/film.sh",
+        "id": "ed7aa3396adb712a0d9823f0a60a57e28049ef46"
+      },
+      "scripts/film/film_to_deck.py": {
+        "at": "scripts/film/film_to_deck.py",
+        "id": "661f21787d2e23e2039b3cec84d5179186f23a20"
+      },
+      "scripts/ocr.swift": {
+        "at": "scripts/ocr.swift",
+        "id": "20d9958d162ceaa60902c43fca23e263e1199819"
+      },
+      "scripts/poster/build_poster.py": {
+        "at": "scripts/poster/build_poster.py",
+        "id": "7baade546b91cc01d61caa857fe31077effd7fb1"
+      },
+      "scripts/promo/build.py": {
+        "at": "scripts/promo/build.py",
+        "id": "75478af5e29aa8fec5d74454e3df643a6bd241dc"
+      },
+      "scripts/promo/qc.py": {
+        "at": "scripts/promo/qc.py",
+        "id": "8685aa179e97af6792c5953b0715e7b64e38eaf1"
+      },
+      "scripts/run_free_mode.sh": {
+        "at": "scripts/run_free_mode.sh",
+        "id": "b8e0b63d225dcd2f9719a50146d9fd7fcd9cff81"
+      },
+      "scripts/shots/board.html": {
+        "at": "scripts/shots/board.html",
+        "id": "72a99c5d3afeb663c85bb03648bab59369bed9ea"
+      },
+      "templates/free-mode-brief.md": {
+        "at": "templates/free-mode-brief.md",
+        "id": "e8a065045be0126612985393f19e91412df11551"
+      },
+      "templates/simple-mode-brief.md": {
+        "at": "templates/simple-mode-brief.md",
+        "id": "f5f64d72207ea7cb7d7ea47eaf8d4594c7f513e2"
+      }
+    }
+  }
+}

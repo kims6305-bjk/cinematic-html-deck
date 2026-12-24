@@ -1,0 +1,469 @@
+{
+  "title": "발표를 짧은 영화처럼 만드는 스킬",
+  "tagline": "AI가 3D 장면으로 발표를 만들고, 숫자가 틀리지 않았는지 검사한다",
+  "lang": "ko",
+  "zones": [
+    {
+      "id": "plan",
+      "name": "준비"
+    },
+    {
+      "id": "make",
+      "name": "골라서 만들기"
+    },
+    {
+      "id": "play",
+      "name": "덱과 녹화"
+    },
+    {
+      "id": "done",
+      "name": "검사와 완성"
+    }
+  ],
+  "parts": [
+    {
+      "id": "facts",
+      "zone": "plan",
+      "name": "사실 목록과 요청서",
+      "does": "쓸 숫자와 주의할 조건, 꼭 지킬 규칙만 적는다",
+      "paths": [
+        "examples/voyager/facts.md",
+        "templates/free-mode-brief.md",
+        "templates/simple-mode-brief.md"
+      ],
+      "outside": false
+    },
+    {
+      "id": "shots",
+      "zone": "plan",
+      "name": "구도 카드",
+      "does": "한 장면을 여러 카메라 각도로 비교해 고른다",
+      "paths": [
+        "scripts/shots/board.html",
+        "references/shot-cards.md"
+      ],
+      "outside": false
+    },
+    {
+      "id": "guide",
+      "zone": "plan",
+      "name": "제작 절차서",
+      "does": "AI가 어떤 방식으로, 어떤 순서로 만들지 알려 준다",
+      "paths": [
+        "SKILL.md"
+      ],
+      "outside": false
+    },
+    {
+      "id": "deck",
+      "zone": "make",
+      "name": "발표 덱 만들기",
+      "does": "AI가 이야기를 짜고 3D 장면을 코드로 쓴다",
+      "paths": [
+        "assets/baseline.html",
+        "scripts/run_free_mode.sh",
+        "references/free-mode.md",
+        "references/simple-mode.md"
+      ],
+      "outside": false
+    },
+    {
+      "id": "film",
+      "zone": "make",
+      "name": "영화형 오프닝",
+      "does": "블렌더로 5초 드론 장면을 뽑아 첫 장면에 넣는다",
+      "paths": [
+        "scripts/film/film.sh",
+        "scripts/film/film_to_deck.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "short",
+      "zone": "make",
+      "name": "짧은 홍보 영상",
+      "does": "웹 화면이나 사진 한 장을 몇 초짜리 영상으로 만든다",
+      "paths": [
+        "scripts/promo/build.py",
+        "scripts/promo/qc.py",
+        "scripts/poster/build_poster.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "doc",
+      "zone": "make",
+      "name": "3D 다큐",
+      "does": "한 장소가 변하는 모습을 내레이션과 함께 보여 준다",
+      "paths": [
+        "scripts/doc3d/doc3d.js",
+        "scripts/doc3d/export.mjs",
+        "scripts/doc3d/motion_check.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "html",
+      "zone": "play",
+      "name": "HTML 덱",
+      "does": "크롬에서 여는 파일 하나. 자막이 단계별로 넘어간다",
+      "paths": [
+        "examples/voyager/deck.html"
+      ],
+      "outside": false
+    },
+    {
+      "id": "rec",
+      "zone": "play",
+      "name": "녹화기",
+      "does": "재생 화면을 찍어 이어 붙인다. 효과음도 넣을 수 있다",
+      "paths": [
+        "scripts/deck_record.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "verify",
+      "zone": "done",
+      "name": "장면 검사",
+      "does": "장면마다 찍어 빈 화면과 오류를 찾고, 재생 시간을 잰다",
+      "paths": [
+        "scripts/deck_verify.py",
+        "scripts/deck_autoplay.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "ocr",
+      "zone": "done",
+      "name": "숫자 대조",
+      "does": "화면 글자를 읽어 사실 목록과 견준다. 글자 인식은 맥에서만 된다",
+      "paths": [
+        "scripts/ocr.swift",
+        "references/free-mode.md"
+      ],
+      "outside": false
+    },
+    {
+      "id": "mp4",
+      "zone": "done",
+      "name": "mp4 영상",
+      "does": "크롬 없이도 재생되는 영상 파일",
+      "paths": [
+        "examples/voyager/sample-sfx.mp4",
+        "examples/doc3d/sample-small.mp4"
+      ],
+      "outside": false
+    }
+  ],
+  "links": [
+    {
+      "from": "facts",
+      "to": "deck",
+      "says": "요청서대로 제작",
+      "proof": {
+        "path": "scripts/run_free_mode.sh",
+        "quote": "claude -p \"$(cat \"$BRIEF\")\" --model \"$MODEL\""
+      }
+    },
+    {
+      "from": "shots",
+      "to": "deck",
+      "says": "고른 카메라 각도",
+      "proof": {
+        "path": "references/shot-cards.md",
+        "quote": "Copy the chosen camera from `CARDS`"
+      }
+    },
+    {
+      "from": "guide",
+      "to": "deck",
+      "says": "방식 고르기",
+      "proof": {
+        "path": "SKILL.md",
+        "quote": "Replace `DATA` and `BUILDERS` for the topic and reuse `ENGINE` in a copy."
+      }
+    },
+    {
+      "from": "guide",
+      "to": "film",
+      "says": "오프닝 만들기",
+      "proof": {
+        "path": "SKILL.md",
+        "quote": "`scripts/film/film.sh still|regrade|video|check`, then `scripts/film/film_to_deck.py`"
+      }
+    },
+    {
+      "from": "guide",
+      "to": "short",
+      "says": "홍보 영상 만들기",
+      "proof": {
+        "path": "SKILL.md",
+        "quote": "Score every version blind against the project's champion with `scripts/promo/qc.py`"
+      }
+    },
+    {
+      "from": "guide",
+      "to": "doc",
+      "says": "다큐 만들기",
+      "proof": {
+        "path": "SKILL.md",
+        "quote": "stills approved, then render and run `motion_check.py`"
+      }
+    },
+    {
+      "from": "deck",
+      "to": "html",
+      "says": "파일 하나로 완성",
+      "proof": {
+        "path": "templates/free-mode-brief.md",
+        "quote": "One self-contained file, ./deck.html, that opens offline in Chrome"
+      }
+    },
+    {
+      "from": "film",
+      "to": "html",
+      "says": "첫 장면에 넣기",
+      "proof": {
+        "path": "scripts/film/film_to_deck.py",
+        "quote": "Path(a.out).write_text(s, encoding='utf-8')"
+      }
+    },
+    {
+      "from": "short",
+      "to": "mp4",
+      "says": "포스터 영상",
+      "proof": {
+        "path": "scripts/poster/build_poster.py",
+        "quote": "npx -y hyperframes render"
+      }
+    },
+    {
+      "from": "short",
+      "to": "rec",
+      "says": "웹 화면 영상 녹화",
+      "proof": {
+        "path": "references/promo-macro.md",
+        "quote": "python3 scripts/deck_record.py macro.html out.mp4 --vt --seconds 8 --fps 30"
+      }
+    },
+    {
+      "from": "doc",
+      "to": "mp4",
+      "says": "음성과 합쳐 저장",
+      "proof": {
+        "path": "scripts/doc3d/export.mjs",
+        "quote": "ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'h264'"
+      }
+    },
+    {
+      "from": "html",
+      "to": "verify",
+      "says": "장면마다 열기",
+      "proof": {
+        "path": "scripts/deck_verify.py",
+        "quote": "f'{deck.as_uri()}?scene={i}&seek={a.seek:g}&beat={a.beat}'"
+      }
+    },
+    {
+      "from": "html",
+      "to": "rec",
+      "says": "재생 화면",
+      "proof": {
+        "path": "scripts/deck_record.py",
+        "quote": "send('Page.navigate', url=url)"
+      }
+    },
+    {
+      "from": "verify",
+      "to": "ocr",
+      "says": "찍은 화면",
+      "proof": {
+        "path": "scripts/deck_verify.py",
+        "quote": "shot.replace(out / name)"
+      }
+    },
+    {
+      "from": "rec",
+      "to": "mp4",
+      "says": "영상으로 저장",
+      "proof": {
+        "path": "scripts/deck_record.py",
+        "quote": "subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(a.fps), '-i',"
+      }
+    }
+  ],
+  "stories": [
+    {
+      "name": "발표 덱 한 편 만들기",
+      "beats": [
+        {
+          "part": "facts",
+          "text": "숫자와 주의할 조건을 적은 사실 목록과 요청서를 준비한다"
+        },
+        {
+          "part": "deck",
+          "text": "AI가 이야기를 짜고 3D 장면을 코드로 만든다"
+        },
+        {
+          "part": "html",
+          "text": "HTML 파일 하나로 나온다. 크롬에서 바로 재생한다"
+        },
+        {
+          "part": "verify",
+          "text": "모든 장면을 찍어 빈 화면과 오류가 없는지 본다"
+        },
+        {
+          "part": "ocr",
+          "text": "화면에 나온 숫자를 사실 목록과 견준다. 멋있는지는 사람이 본다"
+        }
+      ]
+    },
+    {
+      "name": "웹 화면을 홍보 영상으로",
+      "beats": [
+        {
+          "part": "guide",
+          "text": "웹 화면 사진 한 장을 주고 홍보 영상을 부탁한다"
+        },
+        {
+          "part": "short",
+          "text": "글자를 크게 당겼다가 화면 전체로 물러나는 장면을 만든다"
+        },
+        {
+          "part": "rec",
+          "text": "한 프레임씩 멈춰 찍어 끊김 없이 녹화한다"
+        },
+        {
+          "part": "mp4",
+          "text": "8초 영상이 나온다. 앞선 최고작과 눈가림으로 견준다"
+        }
+      ]
+    },
+    {
+      "name": "한 장소의 다큐 만들기",
+      "beats": [
+        {
+          "part": "guide",
+          "text": "장소 하나를 정해 사실을 모으고, 내레이션을 먼저 만든다"
+        },
+        {
+          "part": "doc",
+          "text": "말에 맞춰 장면을 넘기며 장소가 변하는 모습을 그린다"
+        },
+        {
+          "part": "mp4",
+          "text": "음성과 합친 세로 영상이 나온다. 깜빡임과 멈춤도 검사한다"
+        }
+      ]
+    }
+  ],
+  "built": {
+    "files": {
+      "SKILL.md": {
+        "at": "SKILL.md",
+        "id": "24a24a761808666591e837db619cc24e5b47186b"
+      },
+      "assets/baseline.html": {
+        "at": "assets/baseline.html",
+        "id": "e05f5a405ad8fb575d70e38be078781c517d7d44"
+      },
+      "examples/doc3d/sample-small.mp4": {
+        "at": "examples/doc3d/sample-small.mp4",
+        "id": "6d7d9a84d31ad239004a7397877ae0ca534868b9"
+      },
+      "examples/voyager/deck.html": {
+        "at": "examples/voyager/deck.html",
+        "id": "8aceb39c9aa02928eb04a87fca493a6fb192cc88"
+      },
+      "examples/voyager/facts.md": {
+        "at": "examples/voyager/facts.md",
+        "id": "12a6e979a6f8d570883f8a82f0e1bce5c8ac1678"
+      },
+      "examples/voyager/sample-sfx.mp4": {
+        "at": "examples/voyager/sample-sfx.mp4",
+        "id": "b419615ad6cb3b2693bba547384ab1c1482676f2"
+      },
+      "references/free-mode.md": {
+        "at": "references/free-mode.md",
+        "id": "2a78430c89ffbc468d9fa8e8e891479d02ad9881"
+      },
+      "references/promo-macro.md": {
+        "at": "references/promo-macro.md",
+        "id": "26ec6581beab08891589b93db93668a0be208a31"
+      },
+      "references/shot-cards.md": {
+        "at": "references/shot-cards.md",
+        "id": "d7ce981e439b7c106904bdd7bf561312ae9892d1"
+      },
+      "references/simple-mode.md": {
+        "at": "references/simple-mode.md",
+        "id": "f3693520d910deeb8393e7aad571cdf6dd04babb"
+      },
+      "scripts/deck_autoplay.py": {
+        "at": "scripts/deck_autoplay.py",
+        "id": "f0f06a230883a439c1ab727b80de26240f4c05e6"
+      },
+      "scripts/deck_record.py": {
+        "at": "scripts/deck_record.py",
+        "id": "6aaa999ba24db4d2b268a21b453fd6bddef485cd"
+      },
+      "scripts/deck_verify.py": {
+        "at": "scripts/deck_verify.py",
+        "id": "713d5fa7176ee6d34d2939e87feb46ef5c37bf8f"
+      },
+      "scripts/doc3d/doc3d.js": {
+        "at": "scripts/doc3d/doc3d.js",
+        "id": "94de108e75e3256c21d6e90960e46f2b666b0f8d"
+      },
+      "scripts/doc3d/export.mjs": {
+        "at": "scripts/doc3d/export.mjs",
+        "id": "3a5904a36691a6b85e98c996001cbaba8217de5f"
+      },
+      "scripts/doc3d/motion_check.py": {
+        "at": "scripts/doc3d/motion_check.py",
+        "id": "afbd8d72d7cd74afb6fbaf7501e988a9dc181778"
+      },
+      "scripts/film/film.sh": {
+        "at": "scripts/film/film.sh",
+        "id": "ed7aa3396adb712a0d9823f0a60a57e28049ef46"
+      },
+      "scripts/film/film_to_deck.py": {
+        "at": "scripts/film/film_to_deck.py",
+        "id": "661f21787d2e23e2039b3cec84d5179186f23a20"
+      },
+      "scripts/ocr.swift": {
+        "at": "scripts/ocr.swift",
+        "id": "20d9958d162ceaa60902c43fca23e263e1199819"
+      },
+      "scripts/poster/build_poster.py": {
+        "at": "scripts/poster/build_poster.py",
+        "id": "7baade546b91cc01d61caa857fe31077effd7fb1"
+      },
+      "scripts/promo/build.py": {
+        "at": "scripts/promo/build.py",
+        "id": "75478af5e29aa8fec5d74454e3df643a6bd241dc"
+      },
+      "scripts/promo/qc.py": {
+        "at": "scripts/promo/qc.py",
+        "id": "8685aa179e97af6792c5953b0715e7b64e38eaf1"
+      },
+      "scripts/run_free_mode.sh": {
+        "at": "scripts/run_free_mode.sh",
+        "id": "b8e0b63d225dcd2f9719a50146d9fd7fcd9cff81"
+      },
+      "scripts/shots/board.html": {
+        "at": "scripts/shots/board.html",
+        "id": "72a99c5d3afeb663c85bb03648bab59369bed9ea"
+      },
+      "templates/free-mode-brief.md": {
+        "at": "templates/free-mode-brief.md",
+        "id": "e8a065045be0126612985393f19e91412df11551"
+      },
+      "templates/simple-mode-brief.md": {
+        "at": "templates/simple-mode-brief.md",
+        "id": "f5f64d72207ea7cb7d7ea47eaf8d4594c7f513e2"
+      }
+    }
+  }
+}

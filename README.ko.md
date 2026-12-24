@@ -38,6 +38,15 @@ mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스�
 
 맞지 않는 경우: 차트 위주 보고서, 나중에 사람이 손으로 고쳐야 하는 덱.
 
+## 어떻게 만들어지나
+
+<img src="docs/tour/tour.gif" alt="발표를 짧은 영화처럼 만드는 스킬 — AI가 3D 장면으로 발표를 만들고, 숫자가 틀리지 않았는지 검사한다" width="960">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tour/map-dark.png">
+  <img src="docs/tour/map-light.png" alt="발표를 짧은 영화처럼 만드는 스킬 — AI가 3D 장면으로 발표를 만들고, 숫자가 틀리지 않았는지 검사한다">
+</picture>
+
 ## 자유 모드 샘플
 
 ![자유 모드 샘플 덱의 16장면](docs/images/voyager-scenes.png)

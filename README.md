@@ -44,6 +44,15 @@ both under control.
 
 Not a fit: chart-first reports, or decks that people must edit by hand afterwards.
 
+## How it works at a glance
+
+<img src="docs/tour-en/tour.gif" alt="Presentations that play like short films — An AI builds the talk as 3D scenes, then the numbers are checked" width="960">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tour-en/map-dark.png">
+  <img src="docs/tour-en/map-light.png" alt="Presentations that play like short films — An AI builds the talk as 3D scenes, then the numbers are checked">
+</picture>
+
 ## A free-mode sample
 
 ![The 16 scenes of the free-mode sample deck](docs/images/voyager-scenes.png)
