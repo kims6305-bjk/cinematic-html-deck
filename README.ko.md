@@ -1,5 +1,7 @@
 # cinematic-html-deck
 
+![cinematic-html-deck](docs/images/cover.png)
+
 [English](README.md) | **한국어**
 
 > **새 기능:** 3D 다큐 — 한 장소가 세월에 따라 변하는 모습을 만화풍 인물과 내레이션으로 보여 주는 세로 영상. 전부 코드로 만듭니다.

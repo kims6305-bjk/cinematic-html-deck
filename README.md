@@ -1,5 +1,7 @@
 # cinematic-html-deck
 
+![cinematic-html-deck](docs/images/cover.png)
+
 **English** | [한국어](README.ko.md)
 
 > **TL;DR** — What: an agent skill (Claude Code, Hermes and other agents that read `SKILL.md`) that builds a presentation as one HTML file of 3D scenes with beat-by-beat captions and shader transitions, playable in Chrome or recordable to mp4.
