@@ -88,6 +88,7 @@ Reuse the **engine**, not the old scenes' objects.
 6. **Deliver.** Share the HTML, or record on request:
    `python3 scripts/deck_record.py DECK.html out.mp4 --seconds TOTAL` (1600×900, 30 fps, needs ffmpeg).
    Add `--vt --sfx` for sound cues (whoosh per scene, tick per beat, `--bed` for music); report the printed LUFS as measured.
+   Add `--vt --sub 4` for motion blur on the final take only: recording takes about 4 times longer.
    Host or upload only material the user has cleared for publication.
 
 ## Deck contract (the scripts depend on it)

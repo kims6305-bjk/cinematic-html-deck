@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Record an HTML deck's autoplay to mp4 via Chrome DevTools screencast.
 
-usage: deck_record.py DECK.html OUT.mp4 [--seconds 60] [--url-extra "scene=1"] [--gpu] [--vt [--fps 30] [--sfx [--bed music.wav]]]
+usage: deck_record.py DECK.html OUT.mp4 [--seconds 60] [--url-extra "scene=1"] [--gpu] [--vt [--fps 30] [--sub 4] [--sfx [--bed music.wav]]]
 Default runs headless with SwiftShader (works without a display). --gpu uses the real GPU
 (needs a logged-in desktop session; faster and prettier). --vt freezes the page clock and steps it one
 frame per capture: slower to record, but every frame is unique and the clip is exactly --seconds long.
+--sub N (needs --vt) adds motion blur: N captures inside a 180-degree shutter are averaged into each frame,
+so recording takes about N times longer. Still text stays sharp. Use it for the final take only.
 --sfx (needs --vt) reads window.__deck.state each frame and lays a whoosh on every scene change and a soft
 tick on every caption beat, optional --bed under it, then normalises to -14 LUFS / -1 dBTP (sounds are
 synthesised by ffmpeg, nothing to install). The deck's own WebAudio is not captured.
 """
 import argparse, atexit, base64, json, pathlib, socket, subprocess, sys, tempfile, time, urllib.request
+import importlib.util
 import websocket  # pip install websocket-client
 
 import os, shutil
@@ -67,6 +70,25 @@ def tmpdir():  # on Windows, Chrome children can still hold files when the dir i
     d = tempfile.mkdtemp()
     atexit.register(shutil.rmtree, d, ignore_errors=True)
     return d
+
+
+def sub_steps(ms, sub):
+    """Clock steps for one frame of `ms`: sub captures spread over the last half of it (180-degree shutter).
+    The last capture lands where a frame without blur would, so --sub never shifts the timing."""
+    h = ms * 0.5 / sub  # ponytail: fixed 180-degree shutter; make 0.5 an option if a deck wants longer trails
+    return [ms - h * (sub - 1)] + [h] * (sub - 1)
+
+
+def average(shots):
+    """Mean of JPEG captures -> one JPEG. Pixels that did not move keep their value."""
+    import io
+    from PIL import Image  # pillow, already needed by deck_verify.py
+    out = None
+    for j, b in enumerate(shots):
+        im = Image.open(io.BytesIO(b)).convert('RGB')
+        out = im if out is None else Image.blend(out, im, 1 / (j + 1))
+    buf = io.BytesIO(); out.save(buf, 'JPEG', quality=95, subsampling=0)
+    return buf.getvalue()
 
 
 def sfx_cues(states, fps):
@@ -129,10 +151,12 @@ def main():
     ap.add_argument('--size', default='1600x900')
     ap.add_argument('--vt', action='store_true', help='virtual clock: exact frames, smooth even on slow renders')
     ap.add_argument('--fps', type=int, default=30, help='frame rate for --vt')
+    ap.add_argument('--sub', type=int, default=1, help='with --vt: motion blur from N captures per frame (4 = final)')
     ap.add_argument('--sfx', action='store_true', help='with --vt: whoosh per scene, tick per beat, -14 LUFS')
     ap.add_argument('--bed', help='with --sfx: music file looped under the cues')
     a = ap.parse_args()
     if a.sfx and not a.vt: sys.exit('FAIL: --sfx needs --vt (cue times come from the virtual clock)')
+    if a.sub < 1 or (a.sub > 1 and not a.vt): sys.exit('FAIL: --sub needs --vt and a value of 1 or more')
     w, h = map(int, a.size.split('x'))
     url = pathlib.Path(a.deck).resolve().as_uri() + '?auto=1' + ('&' + a.url_extra if a.url_extra else '')
     port = free_port()
@@ -172,17 +196,22 @@ def main():
         if a.vt:
             n = round(a.seconds * a.fps); t0 = time.time(); ws.settimeout(120)
             for k in range(n):
-                call('Runtime.evaluate', expression=f'__vtStep({1000 / a.fps})')
-                r = call('Runtime.evaluate', awaitPromise=True,  # embedded film: wait until its frame is decoded and drawn
-                         expression='window.__deck && __deck.ready ? __deck.ready() : 0')
-                if 'exceptionDetails' in r: errors.append('ready(): ' + str(r['exceptionDetails'])[:200])
-                if a.sfx:
-                    r = call('Runtime.evaluate', returnByValue=True, expression=
-                             'window.__deck ? [__deck.state.cur, __deck.state.beat] : null')
-                    states.append(tuple(r['result']['value'] or ()) or None)
-                shot = call('Page.captureScreenshot', format='jpeg', quality=85)
+                shots = []; st = None
+                for ms in sub_steps(1000 / a.fps, a.sub):
+                    call('Runtime.evaluate', expression=f'__vtStep({ms})')
+                    r = call('Runtime.evaluate', awaitPromise=True,  # embedded film: wait until its frame is decoded and drawn
+                             expression='window.__deck && __deck.ready ? __deck.ready() : 0')
+                    if 'exceptionDetails' in r: errors.append('ready(): ' + str(r['exceptionDetails'])[:200])
+                    if a.sfx or a.sub > 1:
+                        r = call('Runtime.evaluate', returnByValue=True, expression=
+                                 'window.__deck && __deck.state ? [__deck.state.cur, __deck.state.beat] : null')
+                        now = tuple(r['result'].get('value') or ()) or None
+                        if now != st: shots = []  # hard cut inside the shutter: never blend the old screen in
+                        st = now
+                    shots.append(base64.b64decode(call('Page.captureScreenshot', format='jpeg', quality=85 if a.sub == 1 else 95)['data']))
+                states.append(st)
                 fn = os.path.join(frames_dir, f'{k:06d}.jpg')
-                with open(fn, 'wb') as f: f.write(base64.b64decode(shot['data']))
+                with open(fn, 'wb') as f: f.write(shots[0] if a.sub == 1 else average(shots))
                 frames.append((k / a.fps, fn))
             r = call('Runtime.evaluate', expression='JSON.stringify(window.__vtErrors || ["vclock missing"])', returnByValue=True)
             errors += json.loads(r['result']['value'])
@@ -225,7 +254,7 @@ def main():
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(a.fps), '-i',
                         os.path.join(frames_dir, '%06d.jpg')] + aud + enc, check=True)
         print(f'OK {a.out}: {len(frames)} virtual frames = {len(frames)/a.fps:.2f}s @ {a.fps}fps '
-              f'(rendered in {wall:.0f}s wall), js_errors={len(errors)}')
+              f'x{a.sub} sub (rendered in {wall:.0f}s wall), js_errors={len(errors)}')
     else:
         # concat demuxer with real per-frame durations -> constant 30fps mp4
         lst = os.path.join(frames_dir, 'list.txt')
@@ -245,5 +274,12 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['--selftest']:  # cue extraction only; no Chrome needed
         assert sfx_cues([None, (0, 0), (0, 0), (0, 1), None, (1, 0)], 10) == [(0.3, 'tick'), (0.5, 'whoosh')]
         assert sfx_cues([None, None], 30) == []
+        assert sub_steps(40, 1) == [40] and sub_steps(40, 4) == [25, 5, 5, 5]
+        if importlib.util.find_spec('PIL'):
+            import io
+            from PIL import Image
+            def jpg(v): b = io.BytesIO(); Image.new('RGB', (16, 16), (v,) * 3).save(b, 'JPEG', quality=95); return b.getvalue()
+            px = lambda *v: Image.open(io.BytesIO(average([jpg(x) for x in v]))).getpixel((8, 8))[0]
+            assert px(200, 200, 200, 200) == 200 and abs(px(0, 0, 200, 200) - 100) <= 3
         sys.exit(print('selftest OK'))
     main()

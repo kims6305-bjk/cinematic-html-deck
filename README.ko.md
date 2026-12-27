@@ -282,6 +282,7 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `python3 scripts/mobile_shots.py DECK.html OUT_DIR scene [scene …]` | 세로 412×915, 가로 915×412 프레임 |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 [--seconds 60] [--size 1600x900] [--gpu]` | 자동재생 mp4(ffmpeg 필요) |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --seconds 8 [--fps 30]` | 가상 시계로 녹화. 렌더가 느려도 프레임·길이가 정확 |
+| `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --sub 4` | 최종본용 움직임 번짐. 180° 셔터 안에서 4번 찍어 한 프레임으로 평균. 움직이는 조각만 번지고 멈춘 글자는 선명함. 녹화는 약 4배 걸림(기준 덱 10초, `--gpu`: 63초 → 270초) |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --sfx [--bed music.wav]` | 장면 전환에 휙, 자막 비트에 틱 소리를 넣고 -14 LUFS 목표·-1.5 dBFS 리미터(ffmpeg 합성음, 설치 없음). 보이저 덱 30초 실측 -15.8 LUFS / -1.9 dBFS: [`examples/voyager/sample-sfx.mp4`](examples/voyager/sample-sfx.mp4). 덱 자체 WebAudio는 녹음 안 됨 |
 | `python3 scripts/promo/qc.py check\|log\|promote …` | 홍보영상 퀄 루프: 하드 게이트, 챔피언 대비 블라인드 시트, 승률, 승격 |
 | `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | 포스터 모드: 레이어 게이트(정렬·투명도·전 레이어), 컴포지션, 정지 PNG, 키프레임 시트 |
@@ -295,6 +296,10 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `swift scripts/ocr.swift shot_*.png` | 캡처에서 글자와 위치 읽기(macOS) |
 | `bash scripts/run_free_mode.sh brief.md lane [model]` | 자유 모드·심플 모드 한 번 실행. `lane.log`, `lane.err`, `lane.done` 생성 |
 | `bash scripts/run_local_mode.sh brief.md lane [dsh\|hermes\|claude]` | 로컬 모델용 자유 모드 러너(새 세션 재시도 및 외부 자동 검증 포함) |
+
+![같은 프레임을 움직임 번짐 없이, 있게 녹화한 비교](docs/images/motion-blur.jpg)
+
+*기준 덱의 같은 프레임입니다. 왼쪽은 `--vt`만, 오른쪽은 `--sub 4`를 더한 것입니다(일부 확대). 아주 빠른 조각은 겹이 보일 수 있습니다. 횟수를 늘리면 줄어들겠지만 4번만 시험했습니다. `window.__deck.state`가 있는 덱은 장면이 바뀔 때 앞 화면이 섞이지 않고, 없는 덱은 한 프레임이 섞일 수 있습니다.*
 
 스크립트는 덱이 지켜야 하는 작은 규약(`?scene`, `?beat`, `?seek`, `?auto`, `window.__deck`)에 의존합니다.
 규약은 [`SKILL.md`](SKILL.md)에 적혀 있습니다.

@@ -291,6 +291,7 @@ URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
 | `python3 scripts/mobile_shots.py DECK.html OUT_DIR scene [scene …]` | Portrait 412×915 and landscape 915×412 frames |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 [--seconds 60] [--size 1600x900] [--gpu]` | mp4 of the autoplay (needs ffmpeg) |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --seconds 8 [--fps 30]` | Virtual clock: exact frames and length even on slow renders |
+| `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --sub 4` | Motion blur for the final take: 4 captures inside a 180° shutter averaged into each frame. Moving parts blur, still text stays sharp. About 4 times slower (baseline deck, 10 s, `--gpu`: 63 s → 270 s) |
 | `python3 scripts/deck_record.py DECK.html OUT.mp4 --vt --sfx [--bed music.wav]` | Adds a whoosh on each scene change and a tick on each caption beat, -14 LUFS target with a -1.5 dBFS limiter (ffmpeg-synthesised, nothing to install). Voyager deck, 30 s measured: -15.8 LUFS / -1.9 dBFS, [`examples/voyager/sample-sfx.mp4`](examples/voyager/sample-sfx.mp4). The deck's own WebAudio is not captured |
 | `python3 scripts/promo/qc.py check\|log\|promote …` | Promo quality loop: hard gates, blind sheet vs champion, win rates, promotion |
 | `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | Poster mode: layer gate (alignment, transparency, every layer), composition, still PNG, keyframe sheet |
@@ -304,6 +305,10 @@ URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
 | `swift scripts/ocr.swift shot_*.png` | Text and positions read from screenshots (macOS) |
 | `bash scripts/run_free_mode.sh brief.md lane [model]` | One free-mode or simple-mode run; writes `lane.log`, `lane.err`, `lane.done` |
 | `bash scripts/run_local_mode.sh brief.md lane [dsh\|hermes\|claude]` | Local-model free-mode runner with fresh-session retries and external verify |
+
+![The same frame recorded without and with motion blur](docs/images/motion-blur.jpg)
+
+*The same frame of the baseline deck: plain `--vt` on the left, `--sub 4` on the right (cropped). Very fast pieces can still show separate steps; more captures should smooth them, but only 4 has been tested. Scene cuts stay clean in decks that expose `window.__deck.state`; without it, one frame at a cut may mix both scenes.*
 
 The scripts rely on a small contract every deck must expose — `?scene`, `?beat`, `?seek`, `?auto` and
 `window.__deck`. It is spelled out in [`SKILL.md`](SKILL.md).

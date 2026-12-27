@@ -362,7 +362,7 @@
     "files": {
       "SKILL.md": {
         "at": "SKILL.md",
-        "id": "24a24a761808666591e837db619cc24e5b47186b"
+        "id": "bca5374104a0fab1cf45f3cdc327fc2c359441cf"
       },
       "assets/baseline.html": {
         "at": "assets/baseline.html",
@@ -406,7 +406,7 @@
       },
       "scripts/deck_record.py": {
         "at": "scripts/deck_record.py",
-        "id": "6aaa999ba24db4d2b268a21b453fd6bddef485cd"
+        "id": "ecff83eaa263c5f1afa872bb87709c1ba6832f0e"
       },
       "scripts/deck_verify.py": {
         "at": "scripts/deck_verify.py",
