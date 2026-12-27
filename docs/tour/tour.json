@@ -70,8 +70,8 @@
     {
       "id": "film",
       "zone": "make",
-      "name": "영화형 오프닝",
-      "does": "블렌더로 5초 드론 장면을 뽑아 첫 장면에 넣는다",
+      "name": "오프닝 영상",
+      "does": "드론 장면을 렌더하거나 가진 mp4를 첫 장면에 넣는다",
       "paths": [
         "scripts/film/film.sh",
         "scripts/film/film_to_deck.py"
@@ -362,7 +362,7 @@
     "files": {
       "SKILL.md": {
         "at": "SKILL.md",
-        "id": "bca5374104a0fab1cf45f3cdc327fc2c359441cf"
+        "id": "5bf03243207ef664c20a77148c52b4b9f5a973f0"
       },
       "assets/baseline.html": {
         "at": "assets/baseline.html",
@@ -406,7 +406,7 @@
       },
       "scripts/deck_record.py": {
         "at": "scripts/deck_record.py",
-        "id": "ecff83eaa263c5f1afa872bb87709c1ba6832f0e"
+        "id": "51842255c22b3d5e63c972d1d8aabb9eaf27e8ba"
       },
       "scripts/deck_verify.py": {
         "at": "scripts/deck_verify.py",
@@ -430,7 +430,7 @@
       },
       "scripts/film/film_to_deck.py": {
         "at": "scripts/film/film_to_deck.py",
-        "id": "661f21787d2e23e2039b3cec84d5179186f23a20"
+        "id": "a6ea9516c7503642bc59d1f2194361215996a5db"
       },
       "scripts/ocr.swift": {
         "at": "scripts/ocr.swift",

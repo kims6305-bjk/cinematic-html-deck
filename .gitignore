@@ -6,6 +6,7 @@ shots/
 !examples/promo/sample-small.mp4
 !examples/voyager/sample-sfx.mp4
 !examples/film/sample-small.mp4
+!examples/opening/*.mp4
 !examples/doc3d/sample-small.mp4
 scripts/doc3d/node_modules/
 scripts/doc3d/package-lock.json

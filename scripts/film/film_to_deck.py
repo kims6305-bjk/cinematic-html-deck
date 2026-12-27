@@ -5,6 +5,8 @@ python3 film_to_deck.py FILM.mp4 DECK.html OUT.html --title "Title" [--kicker 20
 
 Replaces scene 1. Normally the <video> just plays; while recording (virtual clock) or with ?seek it seeks to the scene time.
 deck_record.py --vt awaits __deck.ready() after every step, so a slow seek cannot drop or repeat a frame.
+The film is silent inside the deck; give the same file to deck_record.py --lead to put its sound in the mp4.
+Use --title "" when the clip carries its own words.
 """
 import argparse, base64, json, subprocess, sys, tempfile
 from pathlib import Path
@@ -48,7 +50,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('film'); ap.add_argument('deck'); ap.add_argument('out')
     ap.add_argument('--title', required=True); ap.add_argument('--kicker', default='')
-    ap.add_argument('--notes', default='[ILLUSTRATIVE] The opening film is a 3D render, not a real place.')
+    ap.add_argument('--notes', default='[ILLUSTRATIVE] The opening film is a 3D render, not a real place.', help='speaker note; replace it when the clip is not a render')
     ap.add_argument('--seconds', type=float, help='length of scene 1 (default: film length)')
     a = ap.parse_args()
     with tempfile.TemporaryDirectory() as d:
@@ -68,14 +70,15 @@ def main():
     for old, new in [
         ('<script type="module">', f'<script type="text/plain" id="film">{b64}</script>\n<script type="module">'),
         ('const Q=new URLSearchParams(location.search);', js + 'const Q=new URLSearchParams(location.search);'),
-        ('</style>', '#hud,#scrim{transition:opacity .4s}#hud.film{background:none}#hud.film #head{font-weight:700;text-shadow:0 2px 24px rgba(0,0,0,.75)}\nbody:has(#hud.film) #scrim{opacity:.55}\n</style>'),
+        ('</style>', '#hud,#scrim{transition:opacity .4s}#hud.film{background:none}#hud.wait,#hud.bare{opacity:0;transition:none}#hud.film #head{font-weight:700;text-shadow:0 2px 24px rgba(0,0,0,.75)}\nbody:has(#hud.film) #scrim{opacity:.55}body:has(#hud.bare) #scrim{opacity:0}\n</style>'),
         # 8-bit linear buffers would band the dark sky
         ('rtA=new THREE.WebGLRenderTarget(w,h,{', 'rtA=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,'),
         ('rtB=new THREE.WebGLRenderTarget(w,h,{', 'rtB=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,'),
-        # the film is already graded: keep the deck's bloom off it
+        # the film is already graded: keep the deck's bloom off it; hold the next caption until the film has mostly faded
         ('renderer.setRenderTarget(null); composer.render(); }',
          'const fp=trans?Math.max(0,2*trans.t/trans.dur-1):1; bloom.strength=0.75*(cur===0?0:trans&&trans.from===0?fp:1);\n'
-         '  hud.classList.toggle(\'film\',cur===0);\n  renderer.setRenderTarget(null); composer.render(); }'),
+         '  hud.classList.toggle(\'film\',cur===0); hud.classList.toggle(\'wait\',!!trans&&trans.from===0&&trans.t<trans.dur*.5);\n'
+         '  hud.classList.toggle(\'bare\',cur===0&&!DATA[0].beats[0].text); $(\'hint\').style.visibility=cur===0&&auto?\'hidden\':\'\';\n  renderer.setRenderTarget(null); composer.render(); }'),
         ('window.__deck={next,prev,jump,',
          'window.__deck={next,prev,jump,ready:async()=>{ const w=filmWait; filmWait=null; if(w){ await w; redraw(); } },'),
     ]:

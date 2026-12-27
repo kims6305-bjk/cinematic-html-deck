@@ -45,6 +45,9 @@ over into the result; offer it when the user wants the cheaper, step-by-step pat
   deck. `scripts/film/film.sh still|regrade|video|check`, then `scripts/film/film_to_deck.py`. macOS with Blender 5.3
   only; about 25 minutes per video, so settle the still first. One location (a factory at sunrise); signs, sun, fog and
   colour are settings. `references/film-opening.md`.
+- **Motion-graphics opening** (new): any mp4 with its own words becomes scene 1 of a baseline-engine deck:
+  `film_to_deck.py CLIP.mp4 DECK.html OUT.html --title ""`, then record with `deck_record.py --vt --sfx --lead CLIP.mp4` to keep the
+  clip's sound. The skill does not make the clip. Check it for flashing first. `references/film-opening.md`.
 
 ## Baseline engine
 
@@ -87,7 +90,7 @@ Reuse the **engine**, not the old scenes' objects.
    not pass.
 6. **Deliver.** Share the HTML, or record on request:
    `python3 scripts/deck_record.py DECK.html out.mp4 --seconds TOTAL` (1600×900, 30 fps, needs ffmpeg).
-   Add `--vt --sfx` for sound cues (whoosh per scene, tick per beat, `--bed` for music); report the printed LUFS as measured.
+   Add `--vt --sfx` for sound cues (whoosh per scene, tick per beat, `--bed` for music, `--lead CLIP.mp4` for an opening clip's sound); report the printed LUFS as measured.
    Add `--vt --sub 4` for motion blur on the final take only: recording takes about 4 times longer.
    Host or upload only material the user has cleared for publication.
 

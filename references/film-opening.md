@@ -23,6 +23,21 @@ Look at the still and settle it before starting the 25-minute video.
 `film_to_deck.py` **replaces scene 1** of a deck built on the baseline engine (`assets/baseline.html`). For any other
 engine, free-mode decks included, it stops with an error instead of guessing.
 
+## Motion-graphics opening
+Use any mp4 instead of the rendered shot: type, data or shapes, about 5 seconds, 16:9.
+```bash
+python3 scripts/film/film_to_deck.py CLIP.mp4 DECK.html NEW.html --title "" --notes "[ILLUSTRATIVE] ..."
+python3 scripts/deck_record.py NEW.html out.mp4 --seconds TOTAL --vt --sfx --lead CLIP.mp4 [--bed music.wav]
+```
+- `--title ""` hides the deck's title, counter and shade during the clip. In every case the next caption waits until the
+  transition is half over.
+- The clip is silent in the HTML. `--lead` puts its sound in the mp4 from 0 s; `--bed` starts when the clip ends.
+- Clear the clip's words about 0.1 s before it ends and leave something moving on a dark frame. An empty black last frame
+  makes the change to 3D look like a break.
+- Inverting large colour areas every half second passes three flashes a second, which is unsafe for some viewers. Keep one
+  background colour and dim any grid that fills the screen.
+- End on a question that the deck's first caption answers. Put any assumption behind a number on screen and in the notes.
+
 ## What you can change
 - `film.json`: sign text (Korean or Latin), sun, fog, colour, length, size, and small camera moves.
 - A large camera move shows ground that was never built. Check the frames at 0, 2.5 and 5 s at low resolution first.
@@ -42,5 +57,6 @@ read as showing a real site (the default speaker note does).
 
 ## Tests
 - `/Applications/Blender.app/Contents/Resources/5.3/python/bin/python3.13 -B scripts/film/test_film.py` → 26 tests, no render.
-- `python3 scripts/film/test_film_to_deck.py` burns frame numbers into a video, records the deck and reads them back in order
+- `python3 scripts/film/test_film_to_deck.py` burns frame numbers and a tone into a video, records the deck, reads the frames back in order
+  and checks the opening sound and pixel format
   (Chrome, ffmpeg, numpy, websocket-client).

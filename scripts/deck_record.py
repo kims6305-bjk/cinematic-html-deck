@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Record an HTML deck's autoplay to mp4 via Chrome DevTools screencast.
 
-usage: deck_record.py DECK.html OUT.mp4 [--seconds 60] [--url-extra "scene=1"] [--gpu] [--vt [--fps 30] [--sub 4] [--sfx [--bed music.wav]]]
+usage: deck_record.py DECK.html OUT.mp4 [--seconds 60] [--url-extra "scene=1"] [--gpu] [--vt [--fps 30] [--sub 4] [--lead OPENING.mp4] [--sfx [--bed music.wav]]]
 Default runs headless with SwiftShader (works without a display). --gpu uses the real GPU
 (needs a logged-in desktop session; faster and prettier). --vt freezes the page clock and steps it one
 frame per capture: slower to record, but every frame is unique and the clip is exactly --seconds long.
@@ -10,6 +10,8 @@ so recording takes about N times longer. Still text stays sharp. Use it for the 
 --sfx (needs --vt) reads window.__deck.state each frame and lays a whoosh on every scene change and a soft
 tick on every caption beat, optional --bed under it, then normalises to -14 LUFS / -1 dBTP (sounds are
 synthesised by ffmpeg, nothing to install). The deck's own WebAudio is not captured.
+--lead FILE (needs --vt) plays that file's sound once from 0 s: the opening clip that film_to_deck.py embedded,
+which is silent inside the deck. Works with or without --sfx; the bed, if any, starts when the lead ends.
 """
 import argparse, atexit, base64, json, pathlib, socket, subprocess, sys, tempfile, time, urllib.request
 import importlib.util
@@ -110,8 +112,17 @@ SFX = {
 }
 
 
-def build_audio(cues, seconds, bed, wav):
-    """Mix cues (+bed), gain to -14 LUFS, limit peaks at -1.5 dBFS, then measure what actually came out."""
+def media_seconds(path):
+    """Length of the first audio stream, or None when the file has no sound."""
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=duration:format=duration',
+                        '-of', 'json', path], capture_output=True, text=True, check=True)
+    j = json.loads(r.stdout)
+    if not j.get('streams'): return None
+    return float(j['streams'][0].get('duration') or j['format']['duration'])
+
+
+def build_audio(cues, seconds, bed, wav, opening=None):
+    """Mix cues (+bed, +the opening clip's sound from 0 s), gain to -14 LUFS, limit peaks at -1.5 dBFS, then measure what actually came out."""
     import re
     def measure(f):
         r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', f, '-af', 'ebur128=peak=true',
@@ -125,9 +136,17 @@ def build_audio(cues, seconds, bed, wav):
         ms = max(0, round((t - lead) * 1000))
         parts.append(f'[{i}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}:all=1[c{i}]')
     labels = ''.join(f'[c{i}]' for i in range(len(cues)))
+    k, hold = len(cues), 0
+    if opening:
+        hold = media_seconds(opening)
+        ins += ['-i', opening]
+        parts.append(f'[{k}:a:0]aformat=sample_rates=48000:channel_layouts=stereo,'
+                     f'afade=t=out:st={max(0, hold - 0.3):.3f}:d=0.3[open]')
+        labels += '[open]'; k += 1
     if bed:
         ins += ['-stream_loop', '-1', '-i', bed]
-        parts.append(f'[{len(cues)}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.25[bed]')
+        parts.append(f'[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.25,'
+                     f'adelay={round(hold * 1000)}:all=1[bed]')
         labels += '[bed]'
     n = labels.count('[')
     parts.append(f'{labels}amix=inputs={n}:normalize=0:duration=longest,apad,atrim=0:{seconds},'
@@ -154,8 +173,11 @@ def main():
     ap.add_argument('--sub', type=int, default=1, help='with --vt: motion blur from N captures per frame (4 = final)')
     ap.add_argument('--sfx', action='store_true', help='with --vt: whoosh per scene, tick per beat, -14 LUFS')
     ap.add_argument('--bed', help='with --sfx: music file looped under the cues')
+    ap.add_argument('--lead', help='with --vt: play this file\'s sound once from 0 s (the embedded opening clip)')
     a = ap.parse_args()
     if a.sfx and not a.vt: sys.exit('FAIL: --sfx needs --vt (cue times come from the virtual clock)')
+    if a.lead and not a.vt: sys.exit('FAIL: --lead needs --vt (the sound is laid on the virtual clock)')
+    if a.lead and not media_seconds(a.lead): sys.exit(f'FAIL: --lead has no sound: {a.lead}')
     if a.sub < 1 or (a.sub > 1 and not a.vt): sys.exit('FAIL: --sub needs --vt and a value of 1 or more')
     w, h = map(int, a.size.split('x'))
     url = pathlib.Path(a.deck).resolve().as_uri() + '?auto=1' + ('&' + a.url_extra if a.url_extra else '')
@@ -238,18 +260,20 @@ def main():
         chrome.terminate()
     if len(frames) < 2:
         sys.exit(f'FAIL: only {len(frames)} frames captured')
-    enc = ['-vf', f'scale={w}:{h}:flags=bicubic,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium',
+    # captures are full-range BT.601 JPEG; write limited-range BT.709, the layout every player and video site expects
+    enc = ['-vf', f'scale={w}:{h}:flags=bicubic:in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p',
+           '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-preset', 'medium',
            '-crf', '20', '-tune', 'animation', a.out]
     if a.vt:  # one capture per virtual frame -> exact frame rate, no duration bookkeeping
         aud = []
-        if a.sfx:
-            cues = sfx_cues(states, a.fps)
-            if not cues and not a.bed:
+        if a.sfx or a.lead:
+            cues = sfx_cues(states, a.fps) if a.sfx else []
+            if a.sfx and not cues and not a.bed:
                 sys.exit('FAIL: --sfx found no scene/beat changes (window.__deck.state missing or deck never advanced)')
             wav = os.path.join(frames_dir, 'mix.wav')
-            lufs, peak = build_audio(cues, len(frames) / a.fps, a.bed, wav)
+            lufs, peak = build_audio(cues, len(frames) / a.fps, a.bed if a.sfx else None, wav, a.lead)
             print('cues:', ' '.join(f'{t:.2f}s={k}' for t, k in cues))
-            print(f'audio: {len(cues)} cues, bed={"yes" if a.bed else "no"}, {lufs:.1f} LUFS, true peak {peak:.1f} dBFS (target -14 / -1)')
+            print(f'audio: {len(cues)} cues, bed={"yes" if a.bed else "no"}, lead={"yes" if a.lead else "no"}, {lufs:.1f} LUFS, true peak {peak:.1f} dBFS (target -14 / -1)')
             aud = ['-i', wav, '-c:a', 'aac', '-b:a', '192k', '-shortest']
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(a.fps), '-i',
                         os.path.join(frames_dir, '%06d.jpg')] + aud + enc, check=True)
