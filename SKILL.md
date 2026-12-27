@@ -24,7 +24,9 @@ over into the result; offer it when the user wants the cheaper, step-by-step pat
   long uninterrupted run at high reasoning effort. Use it for "make it as good as you possibly can", for decks with
   sound, or when baseline mode looks flat. How to launch and verify: `references/free-mode.md`; the brief is
   `templates/free-mode-brief.md`. A run takes roughly an hour and a noticeable share of a subscription's usage
-  limit, so state the expected cost and get approval before starting.
+  limit, so state the expected cost and get approval before starting. **In the same question ask whether the deck should open
+  with a short video clip** (no / make one / use one they have) and attach it only on a yes. The runner refuses to start
+  until `OPENING=no` or `OPENING=clip.mp4` is set.
 - **Simple mode** (new): for "just the key points". The model picks 3–5 key points and builds a summary scene,
   one scene per point and a conclusion, no sound. Brief: `templates/simple-mode-brief.md` with `Look:` set to
   `flat` (HTML/SVG), `3d` (one 3D element per scene) or `cinematic` (a 3D metaphor and moving camera per point).
@@ -45,8 +47,9 @@ over into the result; offer it when the user wants the cheaper, step-by-step pat
   deck. `scripts/film/film.sh still|regrade|video|check`, then `scripts/film/film_to_deck.py`. macOS with Blender 5.3
   only; about 25 minutes per video, so settle the still first. One location (a factory at sunrise); signs, sun, fog and
   colour are settings. `references/film-opening.md`.
-- **Motion-graphics opening** (new): any mp4 with its own words becomes scene 1 of a baseline-engine deck:
-  `film_to_deck.py CLIP.mp4 DECK.html OUT.html --title ""`, then record with `deck_record.py --vt --sfx --lead CLIP.mp4` to keep the
+- **Motion-graphics opening** (new): any mp4 opens a deck. Baseline-engine decks: it replaces scene 1,
+  `film_to_deck.py CLIP.mp4 DECK.html OUT.html --title ""`. Free- and simple-mode decks: same command without `--title`; it plays in
+  front and the deck's code is untouched. Then record with `deck_record.py --vt --sfx --lead CLIP.mp4` to keep the
   clip's sound. The skill does not make the clip. Check it for flashing first. `references/film-opening.md`.
 
 ## Baseline engine

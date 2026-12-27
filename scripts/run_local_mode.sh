@@ -6,6 +6,7 @@
 #   run_local_mode.sh <brief.md> <out_prefix> [dsh|hermes|claude]
 #
 # Environment variables:
+#   OPENING          Required: no, or the path of an opening clip (ask the user first)
 #   LOCAL_API_BASE   OpenAI-compatible base URL for dsh template (default: http://127.0.0.1:11434/v1)
 #   LOCAL_MODEL      Model ID (default: local-default)
 #   LOCAL_API_KEY    API key passed to provider (default: local)
@@ -25,6 +26,14 @@ if [ -z "$BRIEF" ] || [ -z "$OUT" ]; then
   exit 2
 fi
 test -s "$BRIEF" || { echo "brief missing: $BRIEF" >&2; printf 'rc=97\n' > "$OUT.done"; exit 97; }
+
+# Ask first: the user decides whether the deck gets an opening clip. No answer, no run.
+#   OPENING=no         no opening
+#   OPENING=clip.mp4   after a clean run, also write deck.opening.html (deck.html stays as it is)
+if [ "${OPENING:-}" != no ] && [ ! -s "${OPENING:-}" ]; then
+  echo "Ask the user: should this deck open with a short video clip? Then set OPENING=no or OPENING=<existing clip.mp4>." >&2
+  printf 'rc=94\n' > "$OUT.done"; exit 94
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -154,6 +163,10 @@ PY
     exit $((v1 != 0 || v2 != 0))
   ) > "$OUT.verify.log" 2>&1
   verify_rc=$?
+fi
+
+if [ "$rc" -eq 0 ] && [ "$OPENING" != no ]; then
+  python3 "$SCRIPT_DIR/film/film_to_deck.py" "$OPENING" deck.html deck.opening.html >> "$OUT.err" 2>&1 || rc=93   # 93: deck is fine, clip not attached
 fi
 
 printf 'rc=%s attempts=%s verify_rc=%s\n' "$rc" "$attempt" "$verify_rc" > "$OUT.done"

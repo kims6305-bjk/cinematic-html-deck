@@ -214,6 +214,11 @@ def main():
             call('Page.addScriptToEvaluateOnNewDocument', source=VCLOCK)
         send('Page.navigate', url=url)
         time.sleep(3)  # let the deck boot (virtual clock stays at 0 meanwhile)
+        for _ in range(300):  # a busy machine can need longer; recording earlier would shift the first frames
+            r = call('Runtime.evaluate', returnByValue=True, expression="document.readyState === 'complete' && location.href !== 'about:blank'")
+            if r['result'].get('value'): break
+            time.sleep(0.2)
+        else: sys.exit('FAIL: the deck did not finish loading within a minute')
         frames_dir = tmpdir(); frames = []; states = []
         if a.vt:
             n = round(a.seconds * a.fps); t0 = time.time(); ws.settimeout(120)

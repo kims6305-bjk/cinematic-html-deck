@@ -362,7 +362,7 @@
     "files": {
       "SKILL.md": {
         "at": "SKILL.md",
-        "id": "5bf03243207ef664c20a77148c52b4b9f5a973f0"
+        "id": "18488e7f899d9c763730e1f1c1292621c0f362dd"
       },
       "assets/baseline.html": {
         "at": "assets/baseline.html",
@@ -386,7 +386,7 @@
       },
       "references/free-mode.md": {
         "at": "references/free-mode.md",
-        "id": "2a78430c89ffbc468d9fa8e8e891479d02ad9881"
+        "id": "8d324c9e87e69d7713205c0ecb11173f412f99ca"
       },
       "references/promo-macro.md": {
         "at": "references/promo-macro.md",
@@ -398,7 +398,7 @@
       },
       "references/simple-mode.md": {
         "at": "references/simple-mode.md",
-        "id": "f3693520d910deeb8393e7aad571cdf6dd04babb"
+        "id": "c351148cc04da76dd70eb81d19aadd7171cfa39d"
       },
       "scripts/deck_autoplay.py": {
         "at": "scripts/deck_autoplay.py",
@@ -406,7 +406,7 @@
       },
       "scripts/deck_record.py": {
         "at": "scripts/deck_record.py",
-        "id": "51842255c22b3d5e63c972d1d8aabb9eaf27e8ba"
+        "id": "61681ed3ac1c3600510211db8618f8bf39e2ab43"
       },
       "scripts/deck_verify.py": {
         "at": "scripts/deck_verify.py",
@@ -430,7 +430,7 @@
       },
       "scripts/film/film_to_deck.py": {
         "at": "scripts/film/film_to_deck.py",
-        "id": "a6ea9516c7503642bc59d1f2194361215996a5db"
+        "id": "79dd8426336f3151b21f5c2666c9c2d218b33ee6"
       },
       "scripts/ocr.swift": {
         "at": "scripts/ocr.swift",
@@ -450,7 +450,7 @@
       },
       "scripts/run_free_mode.sh": {
         "at": "scripts/run_free_mode.sh",
-        "id": "b8e0b63d225dcd2f9719a50146d9fd7fcd9cff81"
+        "id": "5273f65e7d9f161ed37614efa7131f9fef613365"
       },
       "scripts/shots/board.html": {
         "at": "scripts/shots/board.html",

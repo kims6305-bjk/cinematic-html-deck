@@ -4,8 +4,8 @@
 
 [English](README.md) | **한국어**
 
-> **새 기능:** 모션그래픽 오프닝 — 직접 만든 빠르고 강한 5초 영상으로 덱을 열고 3D 장면으로 넘어갑니다. 녹화한 mp4에는 오프닝
-> 소리도 그대로 담깁니다. [모션그래픽 오프닝](#모션그래픽-오프닝--새로-추가) 참고.
+> **새 기능:** 모션그래픽 오프닝 — 직접 만든 빠르고 강한 5초 영상으로 덱을 열고 3D 장면으로 넘어갑니다. 이제 자유 모드 덱에도
+> 됩니다. 붙일지는 시작하기 전에 에이전트가 물어봅니다. [모션그래픽 오프닝](#모션그래픽-오프닝--새로-추가) 참고.
 
 ![개요: 기준·자유·심플·홍보영상 접사·포스터 모드와 영화형 오프닝, 모션그래픽 오프닝, 3D 다큐, 구도 카드, 검증 스크립트 네 개](docs/images/overview.ko.png)
 
@@ -33,7 +33,7 @@ mp4로 녹화합니다. 폴더 하나만 복사하면 설치가 끝나고, 스�
 | 화면의 숫자가 원문과 달라지면 안 될 때 | 프레임을 캡처해 OCR로 읽고 사실 목록과 양방향 대조 | ✅ 사용함(OCR 스크립트는 macOS 전용) |
 | "요점만" 빠르게 | 심플 모드: 핵심 3~5개를 골라 장면 하나씩, `flat`·`3d`·`cinematic` 중 한 모습으로 | ✅ 시험 5회(새 기능) |
 | 장소·건물·거리의 역사를 세로 영상으로 | 3D 다큐: 내레이션에 맞춰 3D 장소 하나가 세월에 따라 변함 | ✅ 한 편 제작(새 기능) |
-| 첫 5초에 시선을 잡아야 할 때 | 모션그래픽 오프닝: 직접 만든 mp4가 첫 장면이 되고, 소리는 녹화본에 담김 | ✅ 샘플 한 편 제작(새 기능) |
+| 첫 5초에 시선을 잡아야 할 때 | 모션그래픽 오프닝: 직접 만든 mp4로 덱을 열고, 소리는 녹화본에 담김 | ✅ 샘플 한 편 제작, 자유·심플 모드 덱 4개에도 시험(새 기능) |
 | 영상 파일이 필요할 때 | 자동재생을 mp4로 녹화(1600×900, 30fps) | ✅ macOS에서 사용 |
 | 폰으로 열어 볼 덱 | 폰 크기 프레임 캡처, 터치·가로 회전 안내 추가 | ✅ 실제 폰에서 정상 표시(회사 동료·다른 사용자 테스트) |
 | 기존 PPTX·엑셀로 덱 만들기 | 파일 내용을 넣으면 시네마틱 덱으로 다시 구성 | ✅ 회사 동료·다른 사용자 테스트 |
@@ -122,7 +122,7 @@ PNG를 뽑아 슬라이드 표지에 넣을 수 있게 합니다. 품질은 대�
 해 뜰 녘 공장 위를 나는 드론 영상으로 덱을 열고, 다음 3D 장면으로 넘어갑니다. 덱은 여전히 HTML 파일 하나입니다. 간판
 문구, 해, 안개, 색은 설정으로 바꾸고, 안개와 색은 다시 렌더하지 않고 약 3초 만에 고칩니다. M4 맥에서 정지 그림은 약 20초,
 5초 영상은 약 25분 걸립니다. **한계:** 장소는 아직 하나이고, 렌더는 Blender 5.3을 설치한 macOS에서만 됩니다. 기준 모드
-엔진으로 만든 덱에만 넣을 수 있고 자유 모드 덱에는 안 됩니다. 다른 OS에서는 가지고 있는 mp4를 첫 장면으로 넣을 수 있습니다.
+덱에서는 첫 장면을 바꾸고, 자유 모드 덱에서는 앞에 붙습니다. 다른 OS에서는 가지고 있는 mp4를 첫 장면으로 넣을 수 있습니다.
 절차: [`references/film-opening.md`](references/film-opening.md).
 
 ## 모션그래픽 오프닝 — 새로 추가
@@ -133,7 +133,7 @@ PNG를 뽑아 슬라이드 표지에 넣을 수 있게 합니다. 품질은 대�
 위해 정확히 해마다 4배로 그렸고, 이어지는 덱은 실제 추세인 약 4~5배로 적습니다.*
 
 mp4라면 무엇이든 덱의 첫 장면이 될 수 있습니다. `film_to_deck.py --title ""`로 심으면 영상이 나오는 동안 덱의 글자를 숨기고, 영상이
-절반쯤 사라진 뒤에 다음 자막을 띄웁니다. 그래서 두 글자가 겹치지 않습니다. HTML 안의 영상은 소리가 없습니다. 같은 파일을
+절반쯤 사라진 뒤에 다음 자막을 띄웁니다. 그래서 두 글자가 겹치지 않습니다. 이 방식에서는 HTML 안의 영상에 소리가 없습니다. 같은 파일을
 `deck_record.py --lead`에 주면 그 소리를 mp4 맨 앞에 넣고, 장면 효과음·배경 음악과 함께 섞습니다.
 
 ```bash
@@ -141,8 +141,15 @@ python3 scripts/film/film_to_deck.py examples/opening/opening.mp4 assets/baselin
 python3 scripts/deck_record.py deck.html out.mp4 --vt --seconds 11 --sfx --lead examples/opening/opening.mp4
 ```
 
-**한계:** 오프닝 영상 자체는 이 스킬이 만들지 않습니다. 샘플은 별도의 모션그래픽 도구로, 코드로 그렸습니다. 기준 모드 엔진으로 만든
-덱에만 넣을 수 있고 자유 모드 덱에는 안 됩니다. HTML로 직접 발표할 때는 오프닝 소리가 나지 않습니다. 영상 만들 때의 요령:
+**자유·심플 모드 덱**은 덱마다 엔진이 다릅니다. 그래서 덱 코드는 건드리지 않고 첫 장면 앞에서 영상을 틉니다. 영상이 사라질 때까지
+덱의 시계를 멈춰 두므로 첫 장면은 처음부터 나옵니다. 키를 누르거나 클릭하면 영상을 건너뜁니다.
+
+```bash
+python3 scripts/film/film_to_deck.py clip.mp4 deck.html deck.opening.html
+```
+
+**한계:** 오프닝 영상 자체는 이 스킬이 만들지 않습니다. 샘플은 별도의 모션그래픽 도구로, 코드로 그렸습니다. HTML로 직접 발표할
+때는 오프닝 소리가 안 난다고 보는 편이 맞습니다. 기준 모드 덱은 소리가 없고, 다른 덱은 Chrome이 기본으로 음소거합니다. 영상 만들 때의 요령:
 [`references/film-opening.md`](references/film-opening.md#motion-graphics-opening).
 
 ## 3D 다큐 — 새로 추가
@@ -253,13 +260,15 @@ python3 scripts/deck_verify.py assets/baseline.html 12 --cinematic --out /tmp/sh
    웹 접근 금지".
 3. **격리된 실행 폴더** — `facts.md`, `brief.md`, `vendor/`, `fonts/`(`assets/`에서 복사)를 넣습니다. 에이전트
    규칙이 있는 프로젝트 밖이어야 합니다. 안에 두면 그 규칙이 실행에 섞입니다.
-4. **한 번 실행:**
+4. **질문 하나.** 덱을 짧은 영상으로 열지 에이전트가 묻습니다. `OPENING`에 `no`나 mp4 경로를 넣어야 실행기가 시작합니다. mp4를
+   넣으면 `deck.opening.html`도 만들어집니다.
+5. **한 번 실행:**
    ```bash
    cd /path/to/run-folder
-   CLAUDE_EXTRA="--effort xhigh --disallowedTools WebSearch WebFetch" \
+   OPENING=no CLAUDE_EXTRA="--effort xhigh --disallowedTools WebSearch WebFetch" \
      bash ~/.claude/skills/cinematic-html-deck/scripts/run_free_mode.sh brief.md lane
    ```
-5. **검증** — 전 장면이 렌더되는지 보고, 중간·끝 프레임을 찍어 화면의 모든 숫자를 `facts.md`와 양방향으로
+6. **검증** — 전 장면이 렌더되는지 보고, 중간·끝 프레임을 찍어 화면의 모든 숫자를 `facts.md`와 양방향으로
    대조합니다(없던 숫자가 생겼는지, 사실이 화면에 안 나왔는지).
 
 지금까지 돌린 두 번의 결과:
@@ -309,15 +318,15 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `python3 scripts/promo/qc.py check\|log\|promote …` | 홍보영상 퀄 루프: 하드 게이트, 챔피언 대비 블라인드 시트, 승률, 승격 |
 | `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | 포스터 모드: 레이어 게이트(정렬·투명도·전 레이어), 컴포지션, 정지 PNG, 키프레임 시트 |
 | `scripts/film/film.sh still\|regrade\|video\|check PATH` | 영화형 오프닝: 한 프레임, 재렌더 없는 색 보정, 이어 하기 되는 영상, 프레임 검사(macOS, Blender 5.3) |
-| `python3 scripts/film/film_to_deck.py FILM.mp4 DECK.html OUT.html --title "…"` | mp4를 기준 엔진 덱의 첫 장면으로 넣음. 영상에 글자가 있으면 `--title ""` |
+| `python3 scripts/film/film_to_deck.py FILM.mp4 DECK.html OUT.html --title "…"` | mp4로 덱을 엶. 기준 엔진 덱은 첫 장면이 되고(영상에 글자가 있으면 `--title ""`), 다른 덱은 앞에 붙음(`--title` 없이) |
 | `scripts/doc3d/` 사본에서 `node shoot.mjs`, `node test.mjs`, `node export.mjs film.mp4` | 3D 다큐: 정지 화면, 검사(일부러 망가뜨린 경우가 걸리는지까지), mp4 |
 | `python3 scripts/doc3d/motion_check.py FILM.mp4 0,2.5,…` | 3D 다큐: 완성 영상의 깜빡임, 튐, 멈춘 구간 |
 | `python3 scripts/doc3d/make_vo.py script.json` | 3D 다큐: 로컬 음성과 단어별 시각(애플 실리콘) |
 | `scripts/shots/board.html` (Chrome으로 열기, `?card=3`은 한 장만) | 구도 카드: 장면에 옮겨 쓸 시작 카메라 열두 개 |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | 교정용으로 자막·노트 추출 |
 | `swift scripts/ocr.swift shot_*.png` | 캡처에서 글자와 위치 읽기(macOS) |
-| `bash scripts/run_free_mode.sh brief.md lane [model]` | 자유 모드·심플 모드 한 번 실행. `lane.log`, `lane.err`, `lane.done` 생성 |
-| `bash scripts/run_local_mode.sh brief.md lane [dsh\|hermes\|claude]` | 로컬 모델용 자유 모드 러너(새 세션 재시도 및 외부 자동 검증 포함) |
+| `OPENING=no bash scripts/run_free_mode.sh brief.md lane [model]` | 자유 모드·심플 모드 한 번 실행. 오프닝을 붙이려면 `OPENING=clip.mp4`. `lane.log`, `lane.err`, `lane.done` 생성 |
+| `OPENING=no bash scripts/run_local_mode.sh brief.md lane [dsh\|hermes\|claude]` | 로컬 모델용 자유 모드 러너(새 세션 재시도 및 외부 자동 검증 포함) |
 
 ![같은 프레임을 움직임 번짐 없이, 있게 녹화한 비교](docs/images/motion-blur.jpg)
 

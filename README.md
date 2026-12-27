@@ -8,8 +8,8 @@
 > For: people preparing a talk or briefing that should play like a short film, where the figures on screen must not drift from the source facts.
 > Bottom line: machine checks (every scene renders, autoplay timing, OCR number comparison against the fact list) confirm the deck renders and the numbers match, not that it looks good; free mode, the recommended one, took 52–91 minutes per run in the runs reported here.
 
-> **New:** Motion-graphics opening — start the deck with a loud, fast 5-second clip of your own, then cut into the 3D scenes, with
-> the clip's sound kept in the recorded mp4. See [Motion-graphics opening](#motion-graphics-opening--new).
+> **New:** Motion-graphics opening — start the deck with a loud, fast 5-second clip of your own, then cut into the 3D scenes. It now
+> works with free-mode decks too: the agent asks whether you want one before it starts. See [Motion-graphics opening](#motion-graphics-opening--new).
 
 ![Overview: baseline, free, simple, promo macro and poster mode, the film opening, the motion-graphics opening, 3D documentary and shot cards, with the four verification scripts](docs/images/overview.png)
 
@@ -39,7 +39,7 @@ both under control.
 | The deck shows figures that must not drift | Captures frames, reads them with OCR, compares numbers with the fact list in both directions | ✅ used (OCR script is macOS only) |
 | "Just the key points", fast | Simple mode: picks 3–5 key points, one scene each, in a `flat`, `3d` or `cinematic` look | ✅ 5 test runs (new) |
 | The story of a place, a building or a street, as a vertical video | 3D documentary: one 3D place changes through the years while a narrator tells the story | ✅ one film made (new) |
-| The first five seconds must grab the room | Motion-graphics opening: your own mp4 becomes scene 1, and its sound goes into the recording | ✅ one sample made (new) |
+| The first five seconds must grab the room | Motion-graphics opening: your own mp4 opens the deck, and its sound goes into the recording | ✅ one sample made; also tried on four free- and simple-mode decks (new) |
 | You need a video file | Records autoplay to mp4, 1600×900 at 30 fps | ✅ used on macOS |
 | The deck will be opened on a phone | Captures phone-sized frames; adds touch and rotate hints | ✅ displays correctly on real phones (tested by colleagues and other users) |
 | Turning an existing PPTX or Excel file into a deck | Feed in the file; its content is rebuilt as a cinematic deck | ✅ tested by colleagues and other users |
@@ -128,7 +128,7 @@ handing over to the baseline deck: [`examples/film/sample-small.mp4`](examples/f
 A drone shot over a factory at sunrise opens the deck, then dissolves into the next 3D scene. The deck is still one HTML
 file. Sign text, sun, fog and colour are settings; fog and colour can be changed in about 3 seconds without rendering
 again. A still takes about 20 seconds and the 5-second video about 25 minutes on an M4 Mac. **Limits:** one location so
-far, macOS with Blender 5.3 only, and it works on decks built with the baseline engine, not on free-mode decks.
+far, and rendering needs macOS with Blender 5.3. It replaces scene 1 of a baseline deck and plays in front of a free-mode deck.
 On other systems you can still embed an mp4 of your own. Procedure: [`references/film-opening.md`](references/film-opening.md).
 
 ## Motion-graphics opening — new
@@ -139,8 +139,8 @@ On other systems you can still embed an mp4 of your own. Procedure: [`references
 draws growth at exactly 4× a year as an illustration; the deck then states the trend, roughly 4–5×.*
 
 Any mp4 can open a deck. Embed it with `film_to_deck.py --title ""` and the deck hides its own text while the clip plays, then
-brings in the next caption only after the clip has half faded, so the two sets of words never sit on top of each other. The clip is
-silent inside the HTML. Give the same file to `deck_record.py --lead` and its sound is placed at the start of the mp4, mixed with
+brings in the next caption only after the clip has half faded, so the two sets of words never sit on top of each other. In
+this kind of deck the clip is silent inside the HTML. Give the same file to `deck_record.py --lead` and its sound is placed at the start of the mp4, mixed with
 the scene cues and any music bed.
 
 ```bash
@@ -148,8 +148,15 @@ python3 scripts/film/film_to_deck.py examples/opening/opening.mp4 assets/baselin
 python3 scripts/deck_record.py deck.html out.mp4 --vt --seconds 11 --sfx --lead examples/opening/opening.mp4
 ```
 
-**Limits:** the clip itself is not made by this skill; the sample was drawn in code with a separate motion-graphics tool. Decks
-built with the baseline engine only, not free-mode decks. When you present from the HTML, the opening has no sound. Advice on
+**Free- and simple-mode decks** each have an engine of their own, so there the clip plays in front of scene 1 and the deck's code is
+not touched. Its clock waits until the clip fades, so scene 1 still starts from the beginning. A key or click skips the clip.
+
+```bash
+python3 scripts/film/film_to_deck.py clip.mp4 deck.html deck.opening.html
+```
+
+**Limits:** the clip itself is not made by this skill; the sample was drawn in code with a separate motion-graphics tool. When you
+present from the HTML, expect no opening sound: baseline decks have none, and Chrome mutes it by default in the others. Advice on
 making the clip: [`references/film-opening.md`](references/film-opening.md#motion-graphics-opening).
 
 ## 3D documentary — new
@@ -263,13 +270,15 @@ How it runs:
    and "stay in this folder, no web".
 3. **An isolated run folder** with `facts.md`, `brief.md`, `vendor/` and `fonts/` (copied from `assets/`). It must
    be outside any project that has agent rules, or those rules leak into the run.
-4. **One run:**
+4. **One question.** The agent asks whether the deck should open with a short video clip. The runner will not start until
+   `OPENING` is set to `no` or to an mp4; with an mp4 you also get `deck.opening.html`.
+5. **One run:**
    ```bash
    cd /path/to/run-folder
-   CLAUDE_EXTRA="--effort xhigh --disallowedTools WebSearch WebFetch" \
+   OPENING=no CLAUDE_EXTRA="--effort xhigh --disallowedTools WebSearch WebFetch" \
      bash ~/.claude/skills/cinematic-html-deck/scripts/run_free_mode.sh brief.md lane
    ```
-5. **Verification** — every scene renders, mid and end frames are captured, and every number on screen is compared
+6. **Verification** — every scene renders, mid and end frames are captured, and every number on screen is compared
    with `facts.md` in both directions (numbers that were invented, and facts that never appeared).
 
 What to expect, from the two runs made so far:
@@ -319,15 +328,15 @@ URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
 | `python3 scripts/promo/qc.py check\|log\|promote …` | Promo quality loop: hard gates, blind sheet vs champion, win rates, promotion |
 | `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | Poster mode: layer gate (alignment, transparency, every layer), composition, still PNG, keyframe sheet |
 | `scripts/film/film.sh still\|regrade\|video\|check PATH` | Film opening: one frame, regrade without re-rendering, resumable video, frame checks (macOS, Blender 5.3) |
-| `python3 scripts/film/film_to_deck.py FILM.mp4 DECK.html OUT.html --title "…"` | Puts an mp4 in as scene 1 of a baseline-engine deck; `--title ""` when the clip has its own words |
+| `python3 scripts/film/film_to_deck.py FILM.mp4 DECK.html OUT.html --title "…"` | Opens a deck with an mp4: as scene 1 of a baseline-engine deck (`--title ""` when the clip has its own words), in front of any other deck (no `--title`) |
 | `node shoot.mjs`, `node test.mjs`, `node export.mjs film.mp4` in a copy of `scripts/doc3d/` | 3D documentary: stills, checks (each with a broken case that must fail), mp4 |
 | `python3 scripts/doc3d/motion_check.py FILM.mp4 0,2.5,…` | 3D documentary: flicker, jumps and frozen stretches in the finished film |
 | `python3 scripts/doc3d/make_vo.py script.json` | 3D documentary: local voice and word times (Apple silicon) |
 | `scripts/shots/board.html` (open in Chrome, `?card=3` for one) | Shot cards: twelve starting cameras to copy into a scene |
 | `python3 scripts/cues_to_md.py scenes.js out.md` | Captions and notes extracted for proofreading |
 | `swift scripts/ocr.swift shot_*.png` | Text and positions read from screenshots (macOS) |
-| `bash scripts/run_free_mode.sh brief.md lane [model]` | One free-mode or simple-mode run; writes `lane.log`, `lane.err`, `lane.done` |
-| `bash scripts/run_local_mode.sh brief.md lane [dsh\|hermes\|claude]` | Local-model free-mode runner with fresh-session retries and external verify |
+| `OPENING=no bash scripts/run_free_mode.sh brief.md lane [model]` | One free-mode or simple-mode run, or `OPENING=clip.mp4` to add an opening; writes `lane.log`, `lane.err`, `lane.done` |
+| `OPENING=no bash scripts/run_local_mode.sh brief.md lane [dsh\|hermes\|claude]` | Local-model free-mode runner with fresh-session retries and external verify |
 
 ![The same frame recorded without and with motion blur](docs/images/motion-blur.jpg)
 

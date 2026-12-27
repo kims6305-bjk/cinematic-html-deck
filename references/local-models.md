@@ -61,7 +61,7 @@ LOCAL_API_BASE="http://127.0.0.1:11434/v1" \
 LOCAL_MODEL="local-default" \
 LOCAL_API_KEY="local" \
 DECK_GPU=1 \
-  bash /path/to/cinematic-html-deck/scripts/run_local_mode.sh brief.md lane dsh
+  OPENING=no bash /path/to/cinematic-html-deck/scripts/run_local_mode.sh brief.md lane dsh
 ```
 
 `templates/dsh-local-27b.yml` disables web tools and multi-agent tools, enables `read`/`readImage`/`write`/`edit`,
@@ -72,10 +72,10 @@ DECK_GPU=1 \
 
 ```bash
 cd /path/to/run-folder
-DECK_GPU=1 bash /path/to/cinematic-html-deck/scripts/run_local_mode.sh brief.md lane hermes
+DECK_GPU=1 OPENING=no bash /path/to/cinematic-html-deck/scripts/run_local_mode.sh brief.md lane hermes
 # or:
 LOCAL_MODEL="local-default" DECK_GPU=1 \
-  bash /path/to/cinematic-html-deck/scripts/run_local_mode.sh brief.md lane claude
+  OPENING=no bash /path/to/cinematic-html-deck/scripts/run_local_mode.sh brief.md lane claude
 ```
 
 ### Outputs

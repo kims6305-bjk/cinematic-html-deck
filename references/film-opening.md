@@ -20,8 +20,8 @@ python3 film_to_deck.py film.mp4 DECK.html NEW.html --title "Title" --kicker 202
 ```
 Look at the still and settle it before starting the 25-minute video.
 
-`film_to_deck.py` **replaces scene 1** of a deck built on the baseline engine (`assets/baseline.html`). For any other
-engine, free-mode decks included, it stops with an error instead of guessing.
+`film_to_deck.py` **replaces scene 1** of a deck built on the baseline engine (`assets/baseline.html`). For any other engine,
+free-mode and simple-mode decks included, it plays the clip **in front of** scene 1 and leaves the deck's code alone.
 
 ## Motion-graphics opening
 Use any mp4 instead of the rendered shot: type, data or shapes, about 5 seconds, 16:9.
@@ -29,9 +29,14 @@ Use any mp4 instead of the rendered shot: type, data or shapes, about 5 seconds,
 python3 scripts/film/film_to_deck.py CLIP.mp4 DECK.html NEW.html --title "" --notes "[ILLUSTRATIVE] ..."
 python3 scripts/deck_record.py NEW.html out.mp4 --seconds TOTAL --vt --sfx --lead CLIP.mp4 [--bed music.wav]
 ```
-- `--title ""` hides the deck's title, counter and shade during the clip. In every case the next caption waits until the
+- **Free- and simple-mode decks:** leave out `--title` and `--notes`. While the clip plays, the deck's clock, timers and CSS
+  animations wait, so scene 1 starts from its beginning. Autoplay gets longer by the clip plus 0.4 s. A key or click skips the clip,
+  and `?scene`, `?beat` and `?seek` never show it. Tried on four decks with four different engines.
+- In those decks the clip has sound in the HTML when the browser allows it. Chrome mutes it by default in a file that was just
+  opened.
+- **Baseline-engine decks:** `--title ""` hides the deck's title, counter and shade during the clip. In every case the next caption waits until the
   transition is half over.
-- The clip is silent in the HTML. `--lead` puts its sound in the mp4 from 0 s; `--bed` starts when the clip ends.
+- In baseline-engine decks the clip is silent in the HTML. For any deck, `--lead` puts its sound in the mp4 from 0 s; `--bed` starts when the clip ends.
 - Clear the clip's words about 0.1 s before it ends and leave something moving on a dark frame. An empty black last frame
   makes the change to 3D look like a break.
 - Inverting large colour areas every half second passes three flashes a second, which is unsafe for some viewers. Keep one
@@ -58,5 +63,5 @@ read as showing a real site (the default speaker note does).
 ## Tests
 - `/Applications/Blender.app/Contents/Resources/5.3/python/bin/python3.13 -B scripts/film/test_film.py` → 26 tests, no render.
 - `python3 scripts/film/test_film_to_deck.py` burns frame numbers and a tone into a video, records the deck, reads the frames back in order
-  and checks the opening sound and pixel format
+  and checks the opening sound and pixel format; then does the same with a small deck that has its own engine
   (Chrome, ffmpeg, numpy, websocket-client).

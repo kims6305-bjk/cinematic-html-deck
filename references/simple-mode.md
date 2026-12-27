@@ -29,7 +29,7 @@ The same as free mode (`references/free-mode.md`): an isolated folder with `fact
 
 ```bash
 CLAUDE_EXTRA="--effort high --disallowedTools WebSearch WebFetch" \
-  bash ~/.claude/skills/cinematic-html-deck/scripts/run_free_mode.sh brief.md lane
+  OPENING=no bash ~/.claude/skills/cinematic-html-deck/scripts/run_free_mode.sh brief.md lane
 ```
 
 `high` effort is enough here; the brief tells the model to stop once the checks pass.
