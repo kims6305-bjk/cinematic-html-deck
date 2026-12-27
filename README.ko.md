@@ -152,6 +152,24 @@ python3 scripts/film/film_to_deck.py clip.mp4 deck.html deck.opening.html
 때는 오프닝 소리가 안 난다고 보는 편이 맞습니다. 기준 모드 덱은 소리가 없고, 다른 덱은 Chrome이 기본으로 음소거합니다. 영상 만들 때의 요령:
 [`references/film-opening.md`](references/film-opening.md#motion-graphics-opening).
 
+## 스크롤 필름 — 새로 추가
+
+![같은 페이지의 네 위치. 스크롤할수록 카메라가 공장 안쪽으로 들어감](docs/images/scroll-film-sample.jpg)
+
+*실제 페이지: [한국어](https://kims6305-bjk.github.io/cinematic/ko.html) · [English](https://kims6305-bjk.github.io/cinematic/).*
+
+짧은 영상을 스크롤에 맞춰 움직이는 웹페이지로 만듭니다. 프로젝트, 제품, 장소를 소개하는 첫 화면에 맞습니다. Python이 영상을 미리
+그림으로 뽑아 두고, 페이지는 스크롤 위치에 맞는 그림을 보여 줍니다. JavaScript 라이브러리도, 다른 서버로 보내는 요청도 없습니다.
+JavaScript가 꺼져 있거나 그림을 못 불러와도 글과 링크는 모두 읽을 수 있습니다.
+
+```bash
+python3 scripts/scrollfilm/scroll_film.py FILM.mp4 page.json OUT_DIR
+```
+
+**한계:** 영상 자체는 만들지 않습니다. 5초 샘플이 PC에서 약 8.8MB, 폰에서 약 3.9MB라 매일 여는 화면에는 맞지 않습니다. macOS의
+헤드리스 Chrome에서만 시험했고 Safari, Firefox, 실제 폰에서는 아직 돌려 보지 않았습니다. 설정과 확인할 것:
+[`references/scroll-film.md`](references/scroll-film.md).
+
 ## 3D 다큐 — 새로 추가
 
 ![청계천 예시 영상의 여덟 장면](docs/images/doc3d-sample.jpg)
@@ -197,7 +215,7 @@ M4 맥에서 약 70초에 뽑습니다. 새 작품을 만드는 시간은 훨씬
 - 스킬을 읽는 에이전트(Claude Code, Hermes 등)
 - Chrome 또는 Edge. 자동으로 못 찾으면 환경변수 `CHROME`에 실행 파일 경로를 넣습니다.
 - Python 3.9 이상과 `pip install pillow websocket-client`
-- ffmpeg(mp4 녹화, 영화형 오프닝, 3D 다큐에만)
+- ffmpeg(mp4 녹화, 영화형 오프닝, 스크롤 필름, 3D 다큐에만)
 - Node.js 20 이상(3D 다큐에만. `npm install`이 three.js, esbuild, puppeteer-core를 받습니다)
 - 애플 실리콘 맥과 Blender 5.3(영화형 오프닝을 렌더할 때만)
 - macOS(`scripts/ocr.swift`에만 필요, 다른 OS는 다른 OCR 사용)
@@ -319,6 +337,7 @@ URL 파라미터: `?scene=3`은 3장을 열고 `?auto=1`은 자동재생합니�
 | `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | 포스터 모드: 레이어 게이트(정렬·투명도·전 레이어), 컴포지션, 정지 PNG, 키프레임 시트 |
 | `scripts/film/film.sh still\|regrade\|video\|check PATH` | 영화형 오프닝: 한 프레임, 재렌더 없는 색 보정, 이어 하기 되는 영상, 프레임 검사(macOS, Blender 5.3) |
 | `python3 scripts/film/film_to_deck.py FILM.mp4 DECK.html OUT.html --title "…"` | mp4로 덱을 엶. 기준 엔진 덱은 첫 장면이 되고(영상에 글자가 있으면 `--title ""`), 다른 덱은 앞에 붙음(`--title` 없이) |
+| `python3 scripts/scrollfilm/scroll_film.py FILM.mp4 page.json OUT_DIR` | 스크롤 필름: 스크롤에 맞춰 영상이 움직이는 웹페이지. 같은 폴더의 `test_scroll_film.py`가 Chrome에서 검사 |
 | `scripts/doc3d/` 사본에서 `node shoot.mjs`, `node test.mjs`, `node export.mjs film.mp4` | 3D 다큐: 정지 화면, 검사(일부러 망가뜨린 경우가 걸리는지까지), mp4 |
 | `python3 scripts/doc3d/motion_check.py FILM.mp4 0,2.5,…` | 3D 다큐: 완성 영상의 깜빡임, 튐, 멈춘 구간 |
 | `python3 scripts/doc3d/make_vo.py script.json` | 3D 다큐: 로컬 음성과 단어별 시각(애플 실리콘) |

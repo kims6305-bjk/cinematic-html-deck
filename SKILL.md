@@ -51,6 +51,9 @@ over into the result; offer it when the user wants the cheaper, step-by-step pat
   `film_to_deck.py CLIP.mp4 DECK.html OUT.html --title ""`. Free- and simple-mode decks: same command without `--title`; it plays in
   front and the deck's code is untouched. Then record with `deck_record.py --vt --sfx --lead CLIP.mp4` to keep the
   clip's sound. The skill does not make the clip. Check it for flashing first. `references/film-opening.md`.
+- **Scroll film** (new): a web page, not a deck. A short clip moves with the page scroll while text stops appear.
+  `scripts/scrollfilm/scroll_film.py FILM.mp4 page.json OUT_DIR`. For a front page people visit once or twice, not for pages opened
+  daily (about 9 MB desktop, 4 MB phone). Pick a clip whose camera travels far. `references/scroll-film.md`.
 
 ## Baseline engine
 

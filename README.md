@@ -159,6 +159,24 @@ python3 scripts/film/film_to_deck.py clip.mp4 deck.html deck.opening.html
 present from the HTML, expect no opening sound: baseline decks have none, and Chrome mutes it by default in the others. Advice on
 making the clip: [`references/film-opening.md`](references/film-opening.md#motion-graphics-opening).
 
+## Scroll film — new
+
+![Four positions of the same page: the camera moves into the factory as you scroll](docs/images/scroll-film-sample.jpg)
+
+*Live page: [English](https://kims6305-bjk.github.io/cinematic/) · [Korean](https://kims6305-bjk.github.io/cinematic/ko.html).*
+
+Turns a short clip into a web page whose film moves with the scroll, for the front page of a project, product or place. Python cuts
+the clip into still pictures beforehand and the page draws the one that matches the scroll position. There is no JavaScript library
+and no request to another server. Without JavaScript, or when the pictures cannot load, all text and links stay readable.
+
+```bash
+python3 scripts/scrollfilm/scroll_film.py FILM.mp4 page.json OUT_DIR
+```
+
+**Limits:** it does not make the clip. The 5-second sample weighs about 8.8 MB on a desktop and 3.9 MB on a phone, so do not use it for
+pages people open every day. Tested in headless Chrome on macOS only; Safari, Firefox and real phones have not been tried. Fields and
+checks: [`references/scroll-film.md`](references/scroll-film.md).
+
 ## 3D documentary — new
 
 ![Eight frames of the Cheonggyecheon sample](docs/images/doc3d-sample.jpg)
@@ -205,7 +223,7 @@ framing but not exact proportions. Whether boarding makes a finished deck better
 - An agent that loads skills (Claude Code, Hermes, …)
 - Chrome or Edge. If it is not found automatically, set the `CHROME` environment variable to the executable.
 - Python 3.9+ and `pip install pillow websocket-client`
-- ffmpeg, only for mp4 recording, the film opening and 3D documentary
+- ffmpeg, only for mp4 recording, the film opening, the scroll film and 3D documentary
 - Node.js 20 or later, only for 3D documentary (`npm install` fetches three.js, esbuild and puppeteer-core)
 - Blender 5.3 on an Apple silicon Mac, only to render the film opening
 - macOS, only for `scripts/ocr.swift` (use any OCR elsewhere)
@@ -329,6 +347,7 @@ URL parameters: `?scene=3` opens scene 3, `?auto=1` autoplays.
 | `python3 scripts/poster/build_poster.py check\|build\|still\|sheet DIR` | Poster mode: layer gate (alignment, transparency, every layer), composition, still PNG, keyframe sheet |
 | `scripts/film/film.sh still\|regrade\|video\|check PATH` | Film opening: one frame, regrade without re-rendering, resumable video, frame checks (macOS, Blender 5.3) |
 | `python3 scripts/film/film_to_deck.py FILM.mp4 DECK.html OUT.html --title "…"` | Opens a deck with an mp4: as scene 1 of a baseline-engine deck (`--title ""` when the clip has its own words), in front of any other deck (no `--title`) |
+| `python3 scripts/scrollfilm/scroll_film.py FILM.mp4 page.json OUT_DIR` | Scroll film: a web page whose film moves with the scroll. `test_scroll_film.py` in the same folder checks it in Chrome |
 | `node shoot.mjs`, `node test.mjs`, `node export.mjs film.mp4` in a copy of `scripts/doc3d/` | 3D documentary: stills, checks (each with a broken case that must fail), mp4 |
 | `python3 scripts/doc3d/motion_check.py FILM.mp4 0,2.5,…` | 3D documentary: flicker, jumps and frozen stretches in the finished film |
 | `python3 scripts/doc3d/make_vo.py script.json` | 3D documentary: local voice and word times (Apple silicon) |
